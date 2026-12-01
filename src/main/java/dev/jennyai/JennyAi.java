@@ -364,7 +364,7 @@ public class JennyAi implements ModInitializer {
         }
         if (changed) {
             cfg.save(LOG);
-            LOG.info("[jennyai] opção '{}' atualizada por {}.", payload.setting(), player.getName().getString());
+            LOG.info("[jennyai] opção '{}' atualizada pelo jogador {}.", payload.setting(), player.getUUID());
         }
         sendSettings(player, notice);
     }
@@ -1181,7 +1181,7 @@ public class JennyAi implements ModInitializer {
         if (server == null || !npcToEntity.containsKey(npcId) || !cfg.enableVoice
                 || spokenText == null || spokenText.isBlank()
                 || cfg.voiceId == null || cfg.voiceId.isBlank()) {
-            if (cfg.debug) LOG.info("[jennyai] voz não enfileirada (npc={}, habilitada={}, texto={}, voiceId={}).",
+            if (cfg.debug) LOG.info("[jennyai] voz não enfileirada (npc={}, habilitada={}, temTexto={}, voiceId={}).",
                     npcId, cfg.enableVoice, spokenText != null && !spokenText.isBlank(),
                     cfg.voiceId != null && !cfg.voiceId.isBlank());
             return;

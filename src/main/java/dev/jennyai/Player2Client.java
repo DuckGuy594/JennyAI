@@ -78,7 +78,7 @@ public final class Player2Client {
         if (voiceId != null && !voiceId.isBlank()) body.addProperty("voice_id", voiceId);
 
         HttpResponse<String> r = http.send(post(path("/spawn"), body), HttpResponse.BodyHandlers.ofString());
-        if (debug) log.info("[jennyai] spawn -> {} {}", r.statusCode(), r.body());
+        if (debug) log.info("[jennyai] spawn -> HTTP {} ({} bytes).", r.statusCode(), r.body().length());
         if (r.statusCode() / 100 != 2) throw new IOException("spawn falhou: HTTP " + r.statusCode() + " " + r.body());
         return parseId(r.body());
     }
@@ -98,7 +98,7 @@ public final class Player2Client {
         if (requestVoice) body.addProperty("tts", "server");
         HttpResponse<String> r = http.send(post(path("/" + npcId + "/chat"), body),
                 HttpResponse.BodyHandlers.ofString());
-        if (debug || r.statusCode() != 200) log.info("[jennyai] chat -> {} {}", r.statusCode(), r.body());
+        if (debug || r.statusCode() != 200) log.info("[jennyai] chat -> HTTP {} ({} bytes).", r.statusCode(), r.body().length());
         return new ChatResult(r.statusCode(), r.statusCode() == 200 ? "" : parseErrorMessage(r.body()));
     }
 
@@ -228,7 +228,7 @@ public final class Player2Client {
                     audio == null ? "ausente" : "presente");
             if (npc != null) onResponse.accept(new NpcResponse(npc, msg, cmds, audio));
         } catch (Exception e) {
-            log.warn("[jennyai] linha do stream ilegível: {}", line);
+            log.warn("[jennyai] linha do stream ilegível ({} caracteres); conteúdo omitido.", line.length());
         }
     }
 
