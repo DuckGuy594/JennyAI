@@ -1,0 +1,64 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+
+# Local Minecraft runs, logs and caches
+run/
+logs/
+crash-reports/
+config/
+saves/
+backups/
+work/
+dist/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+*.launch
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Java / JVM
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+*.log
+
+# Build artifacts and archives (keep the Gradle wrapper)
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+
+# Local secrets and environment files
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.keystore
+secrets.properties
+local.properties
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*~

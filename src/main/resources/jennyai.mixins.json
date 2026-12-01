@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.jennyai.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PleasureHorizonsSceneCatalogMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

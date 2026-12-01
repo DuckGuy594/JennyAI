@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a reproducible problem with Jenny AI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include your `gameKey`, `config/jennyai.json`, personal paths or unredacted logs.
+        Security issues and leaked credentials must be reported privately; see [SECURITY.md](https://github.com/DuckGuy594/JennyAI/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Jenny AI version
+      placeholder: 2.1.0
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: Minecraft / Fabric / Java
+      placeholder: 1.21.1 / 0.16.0 / 21
+    validations:
+      required: true
+  - type: input
+    id: pleasure_horizons
+    attributes:
+      label: Pleasure Horizons version
+      placeholder: 0.8.2
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact keys, paths and personal data. Lines containing [jennyai] are the most useful.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed my gameKey and personal data from logs.
+          required: true
+        - label: I searched existing issues.
+          required: true
+        - label: I use the same Jenny AI version on the client and the server.
+          required: false

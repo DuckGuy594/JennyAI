@@ -1,0 +1,51 @@
+name: Translation issue
+description: Report a missing, wrong or awkward translation
+title: "[Translation]: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Jenny AI ships four language files: `en_us`, `pt_br`, `es_es` and `ru_ru`.
+        Please include the exact key from the language file when possible.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Português (Brasil)
+        - English
+        - Español
+        - Русский
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: Translation key
+      placeholder: screen.jennyai.setting.ai_language
+    validations:
+      required: false
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: What the game currently shows?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text
+      description: Include the corrected text and, if relevant, context for the screenshot or menu.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked the latest release before reporting.
+          required: true
+        - label: I did not include personal data, logs or API keys.
+          required: true

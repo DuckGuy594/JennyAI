@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "jennyai",
+  "version": "${version}",
+  "name": "Jenny AI",
+  "description": "Unofficial AI companion addon for Pleasure Horizons. Connects compatible NPCs to Player2 for in-character chat, relationship progression, autonomy, animations and a radial interaction menu. Requires Pleasure Horizons and the Player2 app; no assets from the original mod are bundled.",
+  "authors": ["DuckGuy594"],
+  "contact": {
+    "homepage": "https://github.com/DuckGuy594/JennyAI",
+    "sources": "https://github.com/DuckGuy594/JennyAI",
+    "issues": "https://github.com/DuckGuy594/JennyAI/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/jennyai/icon.png",
+  "environment": "*",
+  "mixins": ["jennyai.mixins.json"],
+  "entrypoints": {
+    "main": ["dev.jennyai.JennyAi"],
+    "client": ["dev.jennyai.JennyAiClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "pleasurehorizons": "*"
+  }
+}

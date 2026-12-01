@@ -1,0 +1,26 @@
+# Changelog
+
+## 2.1.0 — 2026-12-01
+
+- Added full interface translations for **Brazilian Portuguese, English, Spanish and Russian** (347 keys per language, validated for key parity).
+- Added a separate **AI language** setting: Auto (game language), Portuguese, English, Spanish or Russian. Chat replies, scripted lines, command feedback and relationship text follow this setting.
+- Added a short language instruction to the Player2 system prompt and restarted active Player2 NPCs when the language changes, so the next conversation uses the new language.
+- Added localized reasons for unavailable menu actions, relationship history, autonomy lines, status output and Pleasure Horizons bridge diagnostics on the server.
+- Added language and TTS tooltips to the settings panel. **Voice output (TTS) remains Brazilian Portuguese only.**
+- Repository preparation for open source: MIT license, third-party notices, English README with a Portuguese section, original mod icon, GitHub Actions build and an expanded `.gitignore`.
+- Added `SECURITY.md`, `TRADEMARKS.md`, GitHub issue templates and a pull request template for support, security and branding guidance.
+- No changes to gameplay, relationship rules, morph behavior, scene consent, animations or Player2 token usage.
+
+## 2.0.0 — 2026-11-30
+
+- Added the `first_meet` gesture and the `hug_player` clip for Jenny, Mika, Lucy, Bia, Slime Girl and Galath.
+- The first-meeting menu now waits for the gesture to finish before opening.
+- Kept the 1.9.0 radial menu, autonomy, day/night routine, home visits, persistent state, hardened Pleasure Horizons bridge and morph commands.
+
+## 1.9.0
+
+- Radial interaction menu, local autonomy, day/night routine, home visits, persistent state and morph commands.
+
+## Earlier versions
+
+See the GitHub releases page for the full history.
