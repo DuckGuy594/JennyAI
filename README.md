@@ -2,9 +2,11 @@
 
 Unofficial AI companion addon for **Pleasure Horizons** on **Minecraft 1.21.1 / Fabric**.
 
-Jenny AI connects compatible Pleasure Horizons NPCs to [Player2](https://player2.game/) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds or animations from Pleasure Horizons are included in this repository**.
+Jenny AI connects compatible Pleasure Horizons NPCs to [Player2](https://player2.game/) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds, animations or source code from Pleasure Horizons are included in this repository**.
 
 > **18+ notice:** Pleasure Horizons is an adult mod. This addon is intended for adults. You must install Pleasure Horizons and Player2 separately and follow their terms.
+>
+> **Player2 terms:** Player2's Terms of Service prohibit obscene or pornographic content. Keep the text you send to Player2 within their rules; the addon does not change Player2's terms.
 
 > **Project status:** unofficial addon maintained on a best-effort basis. Only the latest 2.x release is supported. This repository is SFW: it contains no explicit assets or screenshots. Adult content belongs to your local Pleasure Horizons installation and its own channels.
 
@@ -179,7 +181,9 @@ Jenny AI is an independent addon. Pleasure Horizons, Player2 and Minecraft are n
 
 **Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **Player2** para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
 
-O repositório contém **apenas o código do addon**. Modelos, texturas, sons e animações do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente.
+O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente.
+
+- **Termos do Player2:** os termos do Player2 proíbem conteúdo obsceno ou pornográfico. Mantenha o texto enviado ao Player2 dentro dessas regras.
 
 - **Interface em 4 idiomas:** português do Brasil, inglês, espanhol e russo. O idioma da interface segue o Minecraft.
 - **Idioma da IA separado:** Automático, Português, English, Español ou Русский, configurável no painel (`H`).

@@ -10,6 +10,7 @@
 - Repository preparation for open source: MIT license, third-party notices, English README with a Portuguese section, original mod icon, GitHub Actions build and an expanded `.gitignore`.
 - Added `SECURITY.md`, `TRADEMARKS.md`, GitHub issue templates and a pull request template for support, security and branding guidance.
 - Hardened debug logs: chat response bodies and malformed stream lines are no longer logged, and settings changes log the player UUID instead of the display name. Documented exactly which data is sent to Player2.
+- Rewrote the five default personality descriptions as original text that preserves each character's traits without Pleasure Horizons-specific lore. Existing default configs are migrated by SHA-256 hash; custom texts are preserved.
 - No changes to gameplay, relationship rules, morph behavior, scene consent, animations or Player2 token usage.
 
 ## 2.0.0 — 2026-11-30
