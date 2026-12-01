@@ -120,7 +120,7 @@ Short local chat commands also work without calling Player2: `segue`, `fica`, `v
 
 - Jenny AI does not include telemetry, analytics or a remote server of its own.
 - To generate replies, the mod sends the player's chat message, the NPC's configured description/system prompt and a short game-state summary (distance, health, time, relationship level and similar context) to the Player2 endpoint configured in `baseUrl`.
-- Chat text, character descriptions and game-state summaries are not sent anywhere else.
+- Jenny AI does not send them to any other destination; Player2's own terms and privacy policy apply to its processing.
 - Relationship data is stored per world in `data/jennyai-relationships.json`; NPC state is stored in `data/jennyai-npc-state.json`.
 - Configuration and emotion files stay in `config/`.
 - Debug logs are written locally. Since 2.1.0 they do not include chat response bodies or raw malformed stream lines; review logs before sharing and redact player names or UUIDs if you consider them personal.
