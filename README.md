@@ -33,6 +33,8 @@ Jenny AI connects compatible Pleasure Horizons NPCs to [Player2](https://player2
 | Pleasure Horizons | 0.8.2 (tested; newer versions may work with reduced bridge features) |
 | Player2 | Local app or another reachable `baseUrl` |
 
+> **Building from source:** the mod runs on Java 21, but the current Gradle build requires **JDK 25** because the Loom snapshot needs JVM 25. The CI workflow uses Temurin 25.
+
 The optional `JennyAI-Animation-Overrides` resource pack adds the `first_meet` and `hug_player` clips used by version 2.x. It contains only original Jenny AI animation overrides and must be placed above the Pleasure Horizons pack.
 
 ## Installation
@@ -148,7 +150,7 @@ gradlew test
 gradlew build
 ```
 
-The JAR is written to `build/libs/jennyai-<version>.jar`. The project targets Java 21 and uses Mojang mappings.
+The JAR is written to `build/libs/jennyai-<version>.jar`. The project targets Java 21 and uses Mojang mappings; the Gradle build requires JDK 25 (see [Requirements](#requirements)).
 
 ## Contributing
 
