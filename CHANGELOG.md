@@ -3,7 +3,7 @@
 ## 2.2.0 — 2026-12-01
 
 - Rebranded the public setup around **JennyAI Local** as the recommended AI backend. **Player2** remains optional and clearly separated.
-- The separate portable app asset was updated to **Orbe Studio 0.7.0** (formerly JennyAI Local), adding the local **Creator Studio** for declarative `.orbe` packs with personas, prompts, presets, cover images, import, export and validation. The addon JAR is unchanged. Profiles, history and API keys still migrate automatically.
+- The separate portable app asset was updated to **Orbe Studio 0.8.0** (formerly JennyAI Local), adding the free **Orbe Tools** catalog on top of the local **Creator Studio** for declarative `.orbe` packs. Orbe Tools ships three curated packs, works offline and installs into the Creator library without an account, checkout or community uploads. The addon JAR is unchanged. Profiles, history and API keys still migrate automatically.
 - Updated the Mod Menu description, in-game messages and documentation to refer to the configured AI backend instead of naming Player2 everywhere.
 - Kept the Player2 compatibility layer, legal notices, privacy warning and terms-of-service warning for users who choose Player2.
 - No changes to gameplay, relationship rules, morph behavior, scene consent, animations or backend token/credit usage.
