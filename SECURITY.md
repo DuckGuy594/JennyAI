@@ -27,7 +27,7 @@ Jenny AI reads `gameKey` from `config/jennyai.json` at runtime. The key is never
 
 If you accidentally shared a key:
 
-1. Revoke or rotate it in the Player2 app immediately.
+1. Revoke or rotate it in the AI backend app immediately (Player2, if that is what you use).
 2. Remove it from the public post, log or file.
 3. Check whether the same key was used anywhere else.
 

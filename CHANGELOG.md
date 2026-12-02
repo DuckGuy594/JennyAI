@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 — 2026-12-01
+
+- Rebranded the public setup around **JennyAI Local** as the recommended AI backend. **Player2** remains optional and clearly separated.
+- Updated the Mod Menu description, in-game messages and documentation to refer to the configured AI backend instead of naming Player2 everywhere.
+- Kept the Player2 compatibility layer, legal notices, privacy warning and terms-of-service warning for users who choose Player2.
+- No changes to gameplay, relationship rules, morph behavior, scene consent, animations or backend token/credit usage.
+
 ## 2.1.0 — 2026-12-01
 
 - Added full interface translations for **Brazilian Portuguese, English, Spanish and Russian** (347 keys per language, validated for key parity).

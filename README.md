@@ -2,19 +2,19 @@
 
 Unofficial AI companion addon for **Pleasure Horizons** on **Minecraft 1.21.1 / Fabric**.
 
-Jenny AI connects compatible Pleasure Horizons NPCs to [Player2](https://player2.game/) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds, animations or source code from Pleasure Horizons are included in this repository**.
+Jenny AI connects compatible Pleasure Horizons NPCs to **JennyAI Local** (recommended) or [Player2](https://player2.game/) (optional) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds, animations or source code from Pleasure Horizons are included in this repository**.
 
-> **18+ notice:** Pleasure Horizons is an adult mod. This addon is intended for adults. You must install Pleasure Horizons and Player2 separately and follow their terms.
+> **18+ notice:** Pleasure Horizons is an adult mod. This addon is intended for adults. You must install Pleasure Horizons and an AI backend (JennyAI Local or Player2) separately and follow their terms.
 >
-> **Player2 terms:** Player2's Terms of Service prohibit obscene or pornographic content. Keep the text you send to Player2 within their rules; the addon does not change Player2's terms.
+> **Player2 terms (only if you use Player2):** Player2's Terms of Service prohibit obscene or pornographic content. Keep the text you send to Player2 within their rules; the addon does not change Player2's terms.
 
 > **Project status:** unofficial addon maintained on a best-effort basis. Only the latest 2.x release is supported. This repository is SFW: it contains no explicit assets or screenshots. Adult content belongs to your local Pleasure Horizons installation and its own channels.
 
-**Current release: 2.1.0** — four UI languages, a separate AI language setting and the repository/open-source preparation. See [CHANGELOG.md](CHANGELOG.md).
+**Current release: 2.2.0** — JennyAI Local is now the recommended AI backend, with Player2 kept as an optional, clearly separated alternative. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
-- **Free chat with Player2** for Jenny, Mika, Lucy, Bia, Slime Girl and Galath, each with her own personality and memory context.
+- **Free chat with JennyAI Local (recommended) or Player2** for Jenny, Mika, Lucy, Bia, Slime Girl and Galath, each with her own personality and memory context.
 - **Relationship progression** per player and per character: Unknown, Friend, Girlfriend and Wife, with proposals, gifts and recent history stored inside the world.
 - **Local autonomy**: first meeting, follow/stay/come, sitting, lying down, opening wooden doors, day/night routine, sleeping, and scheduled visits to the player's home.
 - **Radial interaction menu** (`R`) with server-side validation and a short reason whenever an action is unavailable.
@@ -33,7 +33,13 @@ Jenny AI connects compatible Pleasure Horizons NPCs to [Player2](https://player2
 | Fabric API | 1.21.1 build |
 | Java | 21 |
 | Pleasure Horizons | 0.8.2 (tested; newer versions may work with reduced bridge features) |
-| Player2 | Local app or another reachable `baseUrl` |
+| AI backend | **JennyAI Local** (recommended) or **Player2** (optional) |
+
+### AI backend
+
+**JennyAI Local (recommended)** is the independent desktop app for this addon. It runs local models through Ollama, does not require an account or tokens, and keeps conversations on your computer. Point `baseUrl` to `http://127.0.0.1:4316/v1`. The portable app is distributed separately from this addon; see the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page.
+
+**Player2 (optional)** is the original app and remains supported. Point `baseUrl` to `http://127.0.0.1:4315/v1`. Player2's terms, privacy policy and token costs apply when you use it.
 
 > **Building from source:** the mod runs on Java 21, but the current Gradle build requires **JDK 25** because the Loom snapshot needs JVM 25. The CI workflow uses Temurin 25.
 
@@ -45,7 +51,7 @@ The optional `JennyAI-Animation-Overrides` resource pack adds the `first_meet` a
 2. Install Pleasure Horizons 0.8.2 (or the version you use) in the same profile.
 3. Download `jennyai-<version>.jar` from the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page and put it in `mods`.
 4. Start the game once to generate `config/jennyai.json`.
-5. Open the Player2 app and fill in `baseUrl`, `gameId`, `gameKey` and, if you use voice, `voiceId`.
+5. Start your AI backend. For **JennyAI Local** (recommended), open the app and set `baseUrl` to `http://127.0.0.1:4316/v1` in `config/jennyai.json`; `gameKey` can stay empty. For **Player2**, open its app and use `http://127.0.0.1:4315/v1` with the credentials it provides.
 6. Optionally install the animation override pack above Pleasure Horizons.
 
 The mod works in single-player and on a server. On a dedicated server, install it on the server and on the client when the client-side screens are desired. Use the **same Jenny AI version** on both sides: the settings panel and the language sync rely on matching network payloads.
@@ -69,9 +75,9 @@ The interface follows Minecraft's language automatically. The AI language is ind
 - **Español**;
 - **Русский**.
 
-The choice is stored in `config/jennyai.json` as `aiLanguage` and applies to the whole server/world. When the language changes, NPCs already registered in Player2 are reset so the next conversation starts with the new language instruction. Chat, scripted lines and command feedback follow the selected AI language. In **Auto**, the client reports its game language and the NPC session uses the language of the player who starts or restarts it; on a shared server, set an explicit language if all players should see the same one.
+The choice is stored in `config/jennyai.json` as `aiLanguage` and applies to the whole server/world. When the language changes, NPCs already registered in the AI backend are reset so the next conversation starts with the new language instruction. Chat, scripted lines and command feedback follow the selected AI language. In **Auto**, the client reports its game language and the NPC session uses the language of the player who starts or restarts it; on a shared server, set an explicit language if all players should see the same one.
 
-**Voice:** TTS is available only in Brazilian Portuguese (PT-BR). The text chat still follows the selected AI language.
+**Voice:** TTS is available only in Brazilian Portuguese (PT-BR), and only when the AI backend provides voice audio. JennyAI Local does not provide TTS yet. The text chat still follows the selected AI language.
 
 ## Configuration
 
@@ -79,11 +85,11 @@ The first launch creates `config/jennyai.json`. The most important fields are:
 
 | Field | Meaning |
 | --- | --- |
-| `baseUrl` | Player2 API base URL (default `http://127.0.0.1:4315/v1`) |
-| `gameId`, `gameKey` | Credentials created in the Player2 app |
+| `baseUrl` | AI backend URL. JennyAI Local: `http://127.0.0.1:4316/v1`; Player2: `http://127.0.0.1:4315/v1` (config default) |
+| `gameId`, `gameKey` | Credentials used by the AI backend. JennyAI Local accepts an empty `gameKey` by default; Player2 creates them in its app |
 | `girlId` | `MasterGirlID` used by the main Jenny entity |
 | `displayName` | Name shown for the main Jenny |
-| `voiceId` | Player2 voice used for TTS |
+| `voiceId` | Voice ID used for TTS. Only PT-BR audio; JennyAI Local does not provide TTS yet |
 | `aiLanguage` | `auto`, `pt_br`, `en_us`, `es_es` or `ru_ru` |
 | `hearingRadius`, `menuRadius`, `autonomyRadius` | Interaction distances in blocks |
 | `enableAutonomy`, `enableRoutine`, `enableVisits` | Local behavior toggles |
@@ -116,13 +122,13 @@ All commands are under `/jennyai` and respect `commandPermissionLevel`.
 | `/jennyai anim <name>` | Play an allowed animation (testing) |
 | `/jennyai stop` | Clear a manual animation |
 
-Short local chat commands also work without calling Player2: `segue`, `fica`, `vem`, `senta`, `deita`, `abraça`, `levanta`, `status`.
+Short local chat commands also work without calling the AI backend: `segue`, `fica`, `vem`, `senta`, `deita`, `abraça`, `levanta`, `status`.
 
 ## Data and privacy
 
 - Jenny AI does not include telemetry, analytics or a remote server of its own.
-- To generate replies, the mod sends the player's chat message, the NPC's configured description/system prompt and a short game-state summary (distance, health, time, relationship level and similar context) to the Player2 endpoint configured in `baseUrl`.
-- Jenny AI does not send them to any other destination; Player2's own terms and privacy policy apply to its processing.
+- To generate replies, the mod sends the player's chat message, the NPC's configured description/system prompt and a short game-state summary (distance, health, time, relationship level and similar context) to the AI backend configured in `baseUrl` (JennyAI Local on your PC, or Player2 if you choose it).
+- Jenny AI does not send them to any other destination. If you use Player2, its terms and privacy policy apply to its processing. JennyAI Local processes requests on your own computer through the model runtime you configure (for example, Ollama).
 - Relationship data is stored per world in `data/jennyai-relationships.json`; NPC state is stored in `data/jennyai-npc-state.json`.
 - Configuration and emotion files stay in `config/`.
 - Debug logs are written locally. Since 2.1.0 they do not include chat response bodies or raw malformed stream lines; review logs before sharing and redact player names or UUIDs if you consider them personal.
@@ -133,14 +139,14 @@ Short local chat commands also work without calling Player2: `segue`, `fica`, `v
 - Jenny AI is an unofficial addon, not affiliated with or endorsed by Pleasure Horizons, Player2, Mojang, Fabric or the NPC creators.
 - Support is **best effort**. Only the latest 2.x release is actively tested against the versions in [Requirements](#requirements); older versions may work but are not supported.
 - Bug reports should use the issue templates and include the requested versions. Remove keys, personal paths and unredacted logs before posting.
-- Feature requests are welcome, but may be declined when they would change gameplay, relationship rules, scene consent or Player2 token usage.
+- Feature requests are welcome, but may be declined when they would change gameplay, relationship rules, scene consent or backend token/credit usage.
 - This repository is **SFW**. Do not post explicit screenshots, logs or assets in issues or pull requests. Adult content belongs to your local Pleasure Horizons installation and its own community channels.
 
 ## Security
 
 - Never paste `config/jennyai.json`, a `gameKey` or a full log with credentials into an issue, pull request or Discord message.
 - Report vulnerabilities, leaked credentials or privacy problems privately through [GitHub Security Advisories](https://github.com/DuckGuy594/JennyAI/security/advisories/new). See [SECURITY.md](SECURITY.md).
-- If a key was exposed, revoke or rotate it in the Player2 app immediately.
+- If a key was exposed, revoke or rotate it in the AI backend app immediately (Player2, if that is what you use).
 - Jenny AI reads the key from `config/jennyai.json` at runtime; the key is not bundled in the JAR or committed to the repository.
 
 ## Name, forks and branding
@@ -160,7 +166,7 @@ The JAR is written to `build/libs/jennyai-<version>.jar`. The project targets Ja
 
 Pull requests are welcome. Please:
 
-1. Keep gameplay, relationship rules, morph behavior and Player2 token usage unchanged unless the change is the subject of the PR.
+1. Keep gameplay, relationship rules, morph behavior and backend token/credit usage unchanged unless the change is the subject of the PR.
 2. Run `gradlew test` and `gradlew build` before opening a PR.
 3. Add translation keys to **all four** language files when adding user-facing text.
 4. Do not commit assets from Pleasure Horizons or other third-party mods. Test with your own local installation.
@@ -179,21 +185,21 @@ Jenny AI is an independent addon. Pleasure Horizons, Player2 and Minecraft are n
 
 ## Português (Brasil)
 
-**Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **Player2** para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
+**Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **JennyAI Local** (recomendado) ou ao **Player2** (opcional) para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
 
-O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente.
+O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente. O JennyAI Local é um app separado, distribuído à parte.
 
-- **Termos do Player2:** os termos do Player2 proíbem conteúdo obsceno ou pornográfico. Mantenha o texto enviado ao Player2 dentro dessas regras.
+- **Termos do Player2 (somente se você usar o Player2):** os termos do Player2 proíbem conteúdo obsceno ou pornográfico. Mantenha o texto enviado ao Player2 dentro dessas regras.
 
 - **Interface em 4 idiomas:** português do Brasil, inglês, espanhol e russo. O idioma da interface segue o Minecraft.
 - **Idioma da IA separado:** Automático, Português, English, Español ou Русский, configurável no painel (`H`).
-- **Voz (TTS):** disponível apenas em português do Brasil. O texto continua no idioma escolhido para a IA.
-- **Requisitos:** Minecraft 1.21.1, Fabric Loader 0.16+, Fabric API, Java 21, Pleasure Horizons 0.8.2 e o aplicativo Player2.
-- **Instalação:** coloque o JAR em `mods`, abra o jogo uma vez e preencha `baseUrl`, `gameId`, `gameKey` e `voiceId` em `config/jennyai.json`.
+- **Voz (TTS):** disponível apenas em português do Brasil, e somente quando o backend de IA oferece áudio. O JennyAI Local ainda não fornece TTS. O texto continua no idioma escolhido para a IA.
+- **Requisitos:** Minecraft 1.21.1, Fabric Loader 0.16+, Fabric API, Java 21, Pleasure Horizons 0.8.2 e um backend de IA: **JennyAI Local** (recomendado) ou **Player2** (opcional).
+- **Instalação:** coloque o JAR em `mods`, abra o jogo uma vez e configure `baseUrl` em `config/jennyai.json`: `http://127.0.0.1:4316/v1` no JennyAI Local (recomendado) ou `http://127.0.0.1:4315/v1` no Player2. No JennyAI Local, `gameKey` pode ficar vazio.
 - **Teclas:** `H` abre o painel; `R` abre o menu radial perto de uma NPC.
-- **Privacidade:** o mod não tem telemetria. O texto do chat vai apenas para o `baseUrl` do Player2 configurado. Nunca publique seu `gameKey`.
+- **Privacidade:** o mod não tem telemetria. O texto do chat vai apenas para o backend de IA configurado em `baseUrl` (JennyAI Local no seu PC, ou Player2 se você escolher). Nunca publique seu `gameKey`.
 - **Suporte e segurança:** suporte best-effort apenas para a versão 2.x mais recente. Vulnerabilidades e chaves vazadas devem ser reportadas em privado; veja `SECURITY.md`.
 - **Repositório SFW:** sem assets ou capturas explícitas. O conteúdo adulto fica na instalação local do Pleasure Horizons e nos canais próprios dele.
 - **Licença:** código sob MIT. O JAR inclui a biblioteca `jlayer` (LGPL); veja `THIRD_PARTY_NOTICES.md`. O nome e o ícone do projeto não são licenciados para forks se passarem por oficiais; veja `TRADEMARKS.md`.
 
-Este é um projeto para adultos. Respeite os termos do Pleasure Horizons, do Player2 e as regras dos servidores onde o mod for usado.
+Este é um projeto para adultos. Respeite os termos do Pleasure Horizons, do backend de IA escolhido e as regras dos servidores onde o mod for usado.
