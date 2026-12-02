@@ -10,7 +10,7 @@ Jenny AI connects compatible Pleasure Horizons NPCs to **Orbe Studio** (recommen
 
 > **Project status:** unofficial addon maintained on a best-effort basis. Only the latest 2.x release is supported. This repository is SFW: it contains no explicit assets or screenshots. Adult content belongs to your local Pleasure Horizons installation and its own channels.
 
-**Current release: 2.2.0** — Orbe Studio 0.6.0 is now the recommended AI backend, replacing JennyAI Local; profiles, history and API keys migrate automatically. Player2 remains an optional, clearly separated alternative. See [CHANGELOG.md](CHANGELOG.md).
+**Current release: 2.2.0** — the release includes **Orbe Studio 0.7.0**, now with the **Creator Studio** and the open `.orbe` pack format. Orbe Studio remains the recommended AI backend, replacing JennyAI Local; profiles, history and API keys migrate automatically. Player2 remains an optional, clearly separated alternative. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -37,7 +37,7 @@ Jenny AI connects compatible Pleasure Horizons NPCs to **Orbe Studio** (recommen
 
 ### AI backend
 
-**Orbe Studio (recommended)** is the independent desktop app for this addon, formerly called JennyAI Local. It runs local models through Ollama, does not require an account or tokens, and keeps conversations on your computer. Point `baseUrl` to `http://127.0.0.1:4316/v1`. The portable app is distributed separately from this addon; see the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page. Version 0.6.0 migrates data from `%APPDATA%\JennyAI Local` to `%APPDATA%\Orbe Studio` on first launch.
+**Orbe Studio (recommended)** is the independent desktop app for this addon, formerly called JennyAI Local. It runs local models through Ollama, does not require an account or tokens, and keeps conversations on your computer. Point `baseUrl` to `http://127.0.0.1:4316/v1`. The portable app is distributed separately from this addon; see the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page. Version 0.6.0 migrates data from `%APPDATA%\JennyAI Local` to `%APPDATA%\Orbe Studio` on first launch. Version 0.7.0 adds a local Creator Studio for declarative `.orbe` packs with personas, prompts, presets, cover images, import and export; it does not execute pack content or change gameplay.
 
 **Player2 (optional)** is the original app and remains supported. Point `baseUrl` to `http://127.0.0.1:4315/v1`. Player2's terms, privacy policy and token costs apply when you use it.
 
@@ -187,7 +187,7 @@ Jenny AI is an independent addon. Pleasure Horizons, Player2 and Minecraft are n
 
 **Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **Orbe Studio** (recomendado, antigo JennyAI Local) ou ao **Player2** (opcional) para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
 
-O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente. O Orbe Studio é um app separado, distribuído à parte. A versão 0.6.0 migra automaticamente os perfis, o histórico e as chaves de API da pasta antiga do JennyAI Local.
+O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente. O Orbe Studio é um app separado, distribuído à parte. A versão 0.6.0 migra automaticamente os perfis, o histórico e as chaves de API da pasta antiga do JennyAI Local; a 0.7.0 adiciona o **Creator Studio** e pacotes `.orbe` declarativos (personas, prompts, presets e capa), sem executar conteúdo nem alterar o jogo.
 
 - **Termos do Player2 (somente se você usar o Player2):** os termos do Player2 proíbem conteúdo obsceno ou pornográfico. Mantenha o texto enviado ao Player2 dentro dessas regras.
 
