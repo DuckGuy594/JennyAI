@@ -2,19 +2,19 @@
 
 Unofficial AI companion addon for **Pleasure Horizons** on **Minecraft 1.21.1 / Fabric**.
 
-Jenny AI connects compatible Pleasure Horizons NPCs to **JennyAI Local** (recommended) or [Player2](https://player2.game/) (optional) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds, animations or source code from Pleasure Horizons are included in this repository**.
+Jenny AI connects compatible Pleasure Horizons NPCs to **Orbe Studio** (recommended, formerly JennyAI Local) or [Player2](https://player2.game/) (optional) for in-character chat while keeping movement, routines, relationships, scenes and animations under server-side rules. It is an independent addon/bridge: **no models, textures, sounds, animations or source code from Pleasure Horizons are included in this repository**.
 
-> **18+ notice:** Pleasure Horizons is an adult mod. This addon is intended for adults. You must install Pleasure Horizons and an AI backend (JennyAI Local or Player2) separately and follow their terms.
+> **18+ notice:** Pleasure Horizons is an adult mod. This addon is intended for adults. You must install Pleasure Horizons and an AI backend (Orbe Studio or Player2) separately and follow their terms.
 >
 > **Player2 terms (only if you use Player2):** Player2's Terms of Service prohibit obscene or pornographic content. Keep the text you send to Player2 within their rules; the addon does not change Player2's terms.
 
 > **Project status:** unofficial addon maintained on a best-effort basis. Only the latest 2.x release is supported. This repository is SFW: it contains no explicit assets or screenshots. Adult content belongs to your local Pleasure Horizons installation and its own channels.
 
-**Current release: 2.2.0** — JennyAI Local is now the recommended AI backend, with Player2 kept as an optional, clearly separated alternative. See [CHANGELOG.md](CHANGELOG.md).
+**Current release: 2.2.0** — Orbe Studio 0.6.0 is now the recommended AI backend, replacing JennyAI Local; profiles, history and API keys migrate automatically. Player2 remains an optional, clearly separated alternative. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
-- **Free chat with JennyAI Local (recommended) or Player2** for Jenny, Mika, Lucy, Bia, Slime Girl and Galath, each with her own personality and memory context.
+- **Free chat with Orbe Studio (recommended) or Player2** for Jenny, Mika, Lucy, Bia, Slime Girl and Galath, each with her own personality and memory context.
 - **Relationship progression** per player and per character: Unknown, Friend, Girlfriend and Wife, with proposals, gifts and recent history stored inside the world.
 - **Local autonomy**: first meeting, follow/stay/come, sitting, lying down, opening wooden doors, day/night routine, sleeping, and scheduled visits to the player's home.
 - **Radial interaction menu** (`R`) with server-side validation and a short reason whenever an action is unavailable.
@@ -33,11 +33,11 @@ Jenny AI connects compatible Pleasure Horizons NPCs to **JennyAI Local** (recomm
 | Fabric API | 1.21.1 build |
 | Java | 21 |
 | Pleasure Horizons | 0.8.2 (tested; newer versions may work with reduced bridge features) |
-| AI backend | **JennyAI Local** (recommended) or **Player2** (optional) |
+| AI backend | **Orbe Studio** (recommended) or **Player2** (optional) |
 
 ### AI backend
 
-**JennyAI Local (recommended)** is the independent desktop app for this addon. It runs local models through Ollama, does not require an account or tokens, and keeps conversations on your computer. Point `baseUrl` to `http://127.0.0.1:4316/v1`. The portable app is distributed separately from this addon; see the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page.
+**Orbe Studio (recommended)** is the independent desktop app for this addon, formerly called JennyAI Local. It runs local models through Ollama, does not require an account or tokens, and keeps conversations on your computer. Point `baseUrl` to `http://127.0.0.1:4316/v1`. The portable app is distributed separately from this addon; see the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page. Version 0.6.0 migrates data from `%APPDATA%\JennyAI Local` to `%APPDATA%\Orbe Studio` on first launch.
 
 **Player2 (optional)** is the original app and remains supported. Point `baseUrl` to `http://127.0.0.1:4315/v1`. Player2's terms, privacy policy and token costs apply when you use it.
 
@@ -51,7 +51,7 @@ The optional `JennyAI-Animation-Overrides` resource pack adds the `first_meet` a
 2. Install Pleasure Horizons 0.8.2 (or the version you use) in the same profile.
 3. Download `jennyai-<version>.jar` from the [Releases](https://github.com/DuckGuy594/JennyAI/releases) page and put it in `mods`.
 4. Start the game once to generate `config/jennyai.json`.
-5. Start your AI backend. For **JennyAI Local** (recommended), open the app and set `baseUrl` to `http://127.0.0.1:4316/v1` in `config/jennyai.json`; `gameKey` can stay empty. For **Player2**, open its app and use `http://127.0.0.1:4315/v1` with the credentials it provides.
+5. Start your AI backend. For **Orbe Studio** (recommended), open the app and set `baseUrl` to `http://127.0.0.1:4316/v1` in `config/jennyai.json`; `gameKey` can stay empty. For **Player2**, open its app and use `http://127.0.0.1:4315/v1` with the credentials it provides.
 6. Optionally install the animation override pack above Pleasure Horizons.
 
 The mod works in single-player and on a server. On a dedicated server, install it on the server and on the client when the client-side screens are desired. Use the **same Jenny AI version** on both sides: the settings panel and the language sync rely on matching network payloads.
@@ -77,7 +77,7 @@ The interface follows Minecraft's language automatically. The AI language is ind
 
 The choice is stored in `config/jennyai.json` as `aiLanguage` and applies to the whole server/world. When the language changes, NPCs already registered in the AI backend are reset so the next conversation starts with the new language instruction. Chat, scripted lines and command feedback follow the selected AI language. In **Auto**, the client reports its game language and the NPC session uses the language of the player who starts or restarts it; on a shared server, set an explicit language if all players should see the same one.
 
-**Voice:** TTS is available only in Brazilian Portuguese (PT-BR), and only when the AI backend provides voice audio. JennyAI Local does not provide TTS yet. The text chat still follows the selected AI language.
+**Voice:** TTS is available only in Brazilian Portuguese (PT-BR), and only when the AI backend provides voice audio. Orbe Studio does not provide TTS yet. The text chat still follows the selected AI language.
 
 ## Configuration
 
@@ -85,11 +85,11 @@ The first launch creates `config/jennyai.json`. The most important fields are:
 
 | Field | Meaning |
 | --- | --- |
-| `baseUrl` | AI backend URL. JennyAI Local: `http://127.0.0.1:4316/v1`; Player2: `http://127.0.0.1:4315/v1` (config default) |
-| `gameId`, `gameKey` | Credentials used by the AI backend. JennyAI Local accepts an empty `gameKey` by default; Player2 creates them in its app |
+| `baseUrl` | AI backend URL. Orbe Studio: `http://127.0.0.1:4316/v1`; Player2: `http://127.0.0.1:4315/v1` (config default) |
+| `gameId`, `gameKey` | Credentials used by the AI backend. Orbe Studio accepts an empty `gameKey` by default; Player2 creates them in its app |
 | `girlId` | `MasterGirlID` used by the main Jenny entity |
 | `displayName` | Name shown for the main Jenny |
-| `voiceId` | Voice ID used for TTS. Only PT-BR audio; JennyAI Local does not provide TTS yet |
+| `voiceId` | Voice ID used for TTS. Only PT-BR audio; Orbe Studio does not provide TTS yet |
 | `aiLanguage` | `auto`, `pt_br`, `en_us`, `es_es` or `ru_ru` |
 | `hearingRadius`, `menuRadius`, `autonomyRadius` | Interaction distances in blocks |
 | `enableAutonomy`, `enableRoutine`, `enableVisits` | Local behavior toggles |
@@ -127,8 +127,8 @@ Short local chat commands also work without calling the AI backend: `segue`, `fi
 ## Data and privacy
 
 - Jenny AI does not include telemetry, analytics or a remote server of its own.
-- To generate replies, the mod sends the player's chat message, the NPC's configured description/system prompt and a short game-state summary (distance, health, time, relationship level and similar context) to the AI backend configured in `baseUrl` (JennyAI Local on your PC, or Player2 if you choose it).
-- Jenny AI does not send them to any other destination. If you use Player2, its terms and privacy policy apply to its processing. JennyAI Local processes requests on your own computer through the model runtime you configure (for example, Ollama).
+- To generate replies, the mod sends the player's chat message, the NPC's configured description/system prompt and a short game-state summary (distance, health, time, relationship level and similar context) to the AI backend configured in `baseUrl` (Orbe Studio on your PC, or Player2 if you choose it).
+- Jenny AI does not send them to any other destination. If you use Player2, its terms and privacy policy apply to its processing. Orbe Studio processes requests on your own computer through the model runtime you configure (for example, Ollama).
 - Relationship data is stored per world in `data/jennyai-relationships.json`; NPC state is stored in `data/jennyai-npc-state.json`.
 - Configuration and emotion files stay in `config/`.
 - Debug logs are written locally. Since 2.1.0 they do not include chat response bodies or raw malformed stream lines; review logs before sharing and redact player names or UUIDs if you consider them personal.
@@ -185,19 +185,19 @@ Jenny AI is an independent addon. Pleasure Horizons, Player2 and Minecraft are n
 
 ## Português (Brasil)
 
-**Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **JennyAI Local** (recomendado) ou ao **Player2** (opcional) para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
+**Jenny AI** é um addon não oficial de IA para **Pleasure Horizons** no **Minecraft 1.21.1 / Fabric**. Ele conecta as NPCs compatíveis ao **Orbe Studio** (recomendado, antigo JennyAI Local) ou ao **Player2** (opcional) para conversa livre, mantendo relacionamento, autonomia, rotina, visitas, menu radial, animações e consentimento sob validação do servidor.
 
-O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente. O JennyAI Local é um app separado, distribuído à parte.
+O repositório contém **apenas o código do addon**. Modelos, texturas, sons, animações e código-fonte do Pleasure Horizons não são distribuídos aqui; instale o mod original separadamente. O Orbe Studio é um app separado, distribuído à parte. A versão 0.6.0 migra automaticamente os perfis, o histórico e as chaves de API da pasta antiga do JennyAI Local.
 
 - **Termos do Player2 (somente se você usar o Player2):** os termos do Player2 proíbem conteúdo obsceno ou pornográfico. Mantenha o texto enviado ao Player2 dentro dessas regras.
 
 - **Interface em 4 idiomas:** português do Brasil, inglês, espanhol e russo. O idioma da interface segue o Minecraft.
 - **Idioma da IA separado:** Automático, Português, English, Español ou Русский, configurável no painel (`H`).
-- **Voz (TTS):** disponível apenas em português do Brasil, e somente quando o backend de IA oferece áudio. O JennyAI Local ainda não fornece TTS. O texto continua no idioma escolhido para a IA.
-- **Requisitos:** Minecraft 1.21.1, Fabric Loader 0.16+, Fabric API, Java 21, Pleasure Horizons 0.8.2 e um backend de IA: **JennyAI Local** (recomendado) ou **Player2** (opcional).
-- **Instalação:** coloque o JAR em `mods`, abra o jogo uma vez e configure `baseUrl` em `config/jennyai.json`: `http://127.0.0.1:4316/v1` no JennyAI Local (recomendado) ou `http://127.0.0.1:4315/v1` no Player2. No JennyAI Local, `gameKey` pode ficar vazio.
+- **Voz (TTS):** disponível apenas em português do Brasil, e somente quando o backend de IA oferece áudio. O Orbe Studio ainda não fornece TTS. O texto continua no idioma escolhido para a IA.
+- **Requisitos:** Minecraft 1.21.1, Fabric Loader 0.16+, Fabric API, Java 21, Pleasure Horizons 0.8.2 e um backend de IA: **Orbe Studio** (recomendado) ou **Player2** (opcional).
+- **Instalação:** coloque o JAR em `mods`, abra o jogo uma vez e configure `baseUrl` em `config/jennyai.json`: `http://127.0.0.1:4316/v1` no Orbe Studio (recomendado) ou `http://127.0.0.1:4315/v1` no Player2. No Orbe Studio, `gameKey` pode ficar vazio.
 - **Teclas:** `H` abre o painel; `R` abre o menu radial perto de uma NPC.
-- **Privacidade:** o mod não tem telemetria. O texto do chat vai apenas para o backend de IA configurado em `baseUrl` (JennyAI Local no seu PC, ou Player2 se você escolher). Nunca publique seu `gameKey`.
+- **Privacidade:** o mod não tem telemetria. O texto do chat vai apenas para o backend de IA configurado em `baseUrl` (Orbe Studio no seu PC, ou Player2 se você escolher). Nunca publique seu `gameKey`.
 - **Suporte e segurança:** suporte best-effort apenas para a versão 2.x mais recente. Vulnerabilidades e chaves vazadas devem ser reportadas em privado; veja `SECURITY.md`.
 - **Repositório SFW:** sem assets ou capturas explícitas. O conteúdo adulto fica na instalação local do Pleasure Horizons e nos canais próprios dele.
 - **Licença:** código sob MIT. O JAR inclui a biblioteca `jlayer` (LGPL); veja `THIRD_PARTY_NOTICES.md`. O nome e o ícone do projeto não são licenciados para forks se passarem por oficiais; veja `TRADEMARKS.md`.

@@ -1,6 +1,6 @@
 # Name, forks and branding
 
-Jenny AI is an **unofficial** addon. It is not affiliated with or endorsed by Pleasure Horizons, Player2, Mojang, Fabric or the creators of the NPCs. JennyAI Local is an independent companion app maintained by DuckGuy594.
+Jenny AI is an **unofficial** addon. It is not affiliated with or endorsed by Pleasure Horizons, Player2, Mojang, Fabric or the creators of the NPCs. Orbe Studio (formerly JennyAI Local) is an independent companion app maintained by DuckGuy594.
 
 ## What the MIT license covers
 
@@ -18,4 +18,4 @@ Forks and derivative projects are welcome. To avoid confusion:
 
 ## Third-party names
 
-Minecraft is a trademark of Mojang Studios. Pleasure Horizons, Player2, Fabric and the NPC names belong to their respective owners. They are mentioned only to describe compatibility and requirements. JennyAI Local is not affiliated with those projects.
+Minecraft is a trademark of Mojang Studios. Pleasure Horizons, Player2, Fabric and the NPC names belong to their respective owners. They are mentioned only to describe compatibility and requirements. Orbe Studio is not affiliated with those projects.
