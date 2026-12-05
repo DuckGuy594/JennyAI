@@ -24,7 +24,7 @@ import { ToolCatalog } from "./tools.js";
 import { generateToken, removeGatewayToken, writeGatewayToken } from "./token.js";
 import { createTts } from "./tts.js";
 
-export const GATEWAY_VERSION = "1.0.2";
+export const GATEWAY_VERSION = "1.0.3";
 
 const HEARTBEAT_MS = 15000;
 const MAX_LOG_ENTRIES = 120;

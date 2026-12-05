@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## Orbe Studio 1.0.3 — 2026-12-05
 
 - Added a re-runnable first-run setup wizard: age gate, welcome, backend choice, local voice test, addon check, summary and help. It opens on first run and can be reopened from Settings without changing any stored schema.
 - Added a local gateway token. Fresh installs generate a 32-byte token in `gateway-token.txt`; existing installs stay tokenless so older addon setups keep working. Settings can generate, rotate or remove the token, while `token` in `config.json` or `GATEWAY_TOKEN` always wins and is locked in the UI. Token comparison is timing-safe and `Authorization: Bearer` is accepted alongside `player2-game-key`.
 - Hardened the gateway: Host/Origin validation rejects cross-site browser requests, wildcard hosts opt out explicitly, `401` responses include `WWW-Authenticate`, and UI responses add COOP, CORP, Permissions-Policy and CSP `object-src`/`frame-src` restrictions. `/api/status` exposes the token to the local UI; diagnostics only report `tokenConfigured`.
 - Added app CI (`.github/workflows/orbe-studio-ci.yml`), weekly Dependabot updates, `npm run release:check`, `scripts/provider-smoke.mjs` for user-supplied provider keys, and `VALIDATION.md` with the install/update/portable/security matrix.
 - Added a Windows tray icon and optional auto-start. Closing the window can keep the gateway running (off by default), the tray menu can open, hide or quit the app, and packaged builds can start hidden with Windows. Preferences live in `app-preferences.json` under Electron userData, so `profiles.json` and the local formats are unchanged.
-- Validation: 226/226 automated tests, `npm audit --audit-level=high` with 0 findings, a packaged portable smoke test passed 14/14 checks (token auto-creation, 401/200 auth, Host/Origin 403, CSP/COOP/CORP and token removal), and an Electron smoke confirmed tray preferences, close-to-tray and a clean exit. The local validation ZIP is 161,485,171 bytes with SHA-256 `10CCC04A772F5836A469C2EDE2D70C6D8701D0D37AA96A6C6480A0D441E38091`; the clean Windows VM matrix and real cloud keys remain manual, user-provided checks.
+- Validation: 226/226 automated tests, `npm audit --audit-level=high` with 0 findings, a packaged portable smoke test passed 15/15 checks (token auto-creation, 401 for a missing or wrong token, 200 with `player2-game-key` and Bearer, Host/Origin 403, CSP/COOP/CORP and token removal), the installed NSIS build repeated the same 15/15 smoke with a clean exit code 0, and an Electron smoke confirmed tray preferences and close-to-tray. Release assets and SHA-256 hashes are recorded below; the clean Windows VM matrix and real cloud keys remain manual, user-provided checks.
+- Release assets: `Orbe-Studio-1.0.3-win-x64.zip` (161,485,357 bytes, SHA-256 `43750EB60F6F721E6182CD5C009345D573B309846D0566364CFEB263031E2708`), `Orbe-Studio-Setup-1.0.3-win-x64.exe` (122,869,985 bytes, SHA-256 `50C90C75804F0BC4C79BF6D7D9427C47A164DD1AD2ED134D42854CE485019EDD`), `latest.yml` (367 bytes, SHA-256 `B088D857B6316CF7F4AA83F14F709D633572FEB91855772DCE2921AA1B25EA38`) and `Orbe-Studio-Setup-1.0.3-win-x64.exe.blockmap` (129,919 bytes, SHA-256 `0C762C7DD6D8D2343768DDE39A0C8FEC6E84929EF2883BC079E384B7BE2E3FF9`). The installer is **unsigned** until SignPath approves the account.
+- The addon remains **2.2.3**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 1.0.2 release and its assets are preserved.
 
 ## Orbe Studio 1.0.2 — 2026-12-05
 

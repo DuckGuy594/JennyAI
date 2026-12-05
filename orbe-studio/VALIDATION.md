@@ -105,8 +105,14 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 | Versão | Data | Windows | Instalação | Atualização | Portátil | Segurança | Provedores | Resultado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
-| dev | 2026-12-05 | 11 x64 | — | — | ok (14/14 no pacote; SHA-256 `10CCC04A772F5836A469C2EDE2D70C6D8701D0D37AA96A6C6480A0D441E38091`) | ok (14/14 no pacote) | pendente | 226/226 testes; bandeja e saída limpa validadas no Electron |
-| 1.0.3 | — | — | — | — | — | — | — | reservado |
+| 1.0.3 | 2026-12-05 | 11 x64 | ok | 1.0.2 → 1.0.3 pendente | ok (15/15 no pacote) | ok (15/15 no pacote) | pendente | 226/226 testes; instalado e portátil 15/15; bandeja e saída limpa (código 0) |
+
+Artefatos da 1.0.3:
+
+- `Orbe-Studio-1.0.3-win-x64.zip`: 161.485.357 bytes, SHA-256 `43750EB60F6F721E6182CD5C009345D573B309846D0566364CFEB263031E2708`.
+- `Orbe-Studio-Setup-1.0.3-win-x64.exe`: 122.869.985 bytes, SHA-256 `50C90C75804F0BC4C79BF6D7D9427C47A164DD1AD2ED134D42854CE485019EDD`; instalação silenciosa em pasta temporária OK, executável e desinstalador criados, versão 1.0.3 confirmada e remoção completa da pasta.
+- `latest.yml`: 367 bytes, SHA-256 `B088D857B6316CF7F4AA83F14F709D633572FEB91855772DCE2921AA1B25EA38`.
+- `Orbe-Studio-Setup-1.0.3-win-x64.exe.blockmap`: 129.919 bytes, SHA-256 `0C762C7DD6D8D2343768DDE39A0C8FEC6E84929EF2883BC079E384B7BE2E3FF9`.
 
 ## Limitações conhecidas
 

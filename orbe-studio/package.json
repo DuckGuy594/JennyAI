@@ -1,7 +1,7 @@
 {
   "name": "orbe-studio",
   "productName": "Orbe Studio",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Estúdio local com janela nativa para usar o JennyAI com Ollama e provedores de nuvem opcionais, sem Player2.",
   "author": "DuckGuy594",

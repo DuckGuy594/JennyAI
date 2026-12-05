@@ -279,14 +279,14 @@ O Orbe Tools ainda não recebe envio da comunidade. A aplicação de pacotes aos
 - **Build:** `latest.yml`, `app-update.yml` e `.blockmap` são gerados pelo electron-builder; o release precisa publicar os três junto do `.exe` e do ZIP.
 - **Testes:** 205 testes automatizados, incluindo travas de formato, preferência de atualização e helpers de disponibilidade/notas/erros do updater.
 
-## O que existe no código atual (não publicado)
+## O que existe na 1.0.3 (publicada)
 
 - **Assistente de primeira execução:** aviso 18+, boas-vindas, escolha de backend, teste de voz local, conferência do addon, resumo e ajuda; abre na primeira execução e pode ser refeito pelas Configurações sem mudar schema.
 - **Token local do gateway:** instalações novas geram 32 bytes em `gateway-token.txt`; instalações antigas continuam sem token para não quebrar o addon. Configurações podem gerar, rotacionar ou remover o token; `token` em `config.json` ou `GATEWAY_TOKEN` vence e fica travado na interface. A comparação é em tempo constante e `Authorization: Bearer` é aceito além de `player2-game-key`.
 - **Host/Origin e cabeçalhos:** requisições de outros sites são recusadas com `403`; `host` `0.0.0.0`/`::` desliga a checagem estrita de forma explícita. Respostas da UI ganham CSP com `object-src`/`frame-src`, COOP, CORP e Permissions-Policy; `401` inclui `WWW-Authenticate`.
 - **CI e validação:** `.github/workflows/orbe-studio-ci.yml` roda auditoria, testes, `release:check` e build portátil em `windows-latest`; Dependabot semanal para npm e mensal para actions; `VALIDATION.md` traz a matriz manual; `scripts/provider-smoke.mjs` testa chaves reais fornecidas pelo usuário sem gravá-las.
 - **Bandeja e inicialização:** ícone na bandeja com abrir/ocultar/sair; **Fechar para a bandeja** desligado por padrão; **Iniciar com o Windows** só no app empacotado, com `--hidden`. Preferências em `app-preferences.json` no userData do Electron, sem tocar em `profiles.json`.
-- **Validação:** 226/226 testes, `npm audit --audit-level=high` com 0 achados, smoke do pacote portátil 14/14 (token, 401/200, Host/Origin, CSP/COOP/CORP e remoção do token) e smoke do Electron confirmando preferências, close-to-tray e saída com código 0. ZIP local com 161.485.171 bytes e SHA-256 `10CCC04A772F5836A469C2EDE2D70C6D8701D0D37AA96A6C6480A0D441E38091`. Sem bump de versão, tag ou release nesta etapa.
+- **Validação:** 226/226 testes, `npm audit --audit-level=high` com 0 achados, smoke do pacote portátil 15/15 (token, 401 para token ausente ou errado, 200 com chave e Bearer, Host/Origin, CSP/COOP/CORP e remoção do token) e smoke do Electron confirmando preferências, close-to-tray e saída com código 0. O tamanho e o SHA-256 dos arquivos publicados estão no `CHANGELOG.md` da release.
 
 ## Arquitetura atual
 
@@ -370,7 +370,7 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] Backup/restauração de perfis, histórico, configurações e pacotes pela interface, com cópia de segurança antes de restaurar.
 - [x] Bandeja do Windows com **Fechar para a bandeja** opcional e **Iniciar com o Windows** na versão empacotada, sem alterar os perfis.
 - [x] CI do app com auditoria, testes, `release:check` e build portátil; Dependabot e matriz de validação em `VALIDATION.md`.
-- [ ] Publicar a próxima versão com token/Host-Origin, CI e bandeja depois da revisão final; a 1.0.2 continua sendo a última release pública.
+- [x] Publicar a 1.0.3 com token/Host-Origin, CI, bandeja e assistente reexecutável; a 1.0.2 permanece preservada no histórico de releases.
 
 ### M3 — TTS local (PT-BR) (0.11.0) — concluído
 
@@ -422,6 +422,7 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] **1.0.0:** formato/backup estáveis, atualização automática no instalador, empacotamento e preparação de assinatura; o certificado de assinatura ainda não está disponível.
 - [x] **1.0.1:** presets de modelos gratuitos (OpenRouter `openrouter/free`, Groq GPT-OSS/Qwen e Gemini Flash 3.x), correção do Gemini 2.0 aposentado, voz do addon com `voiceId` vazio tratado como `orbe`, diagnóstico de assinatura/SignPath, documentação de auditoria e README atualizado.
 - [x] **1.0.2:** código do app publicado em `orbe-studio/`, auditoria de dependências zerada com `overrides` (`tar`, `@electron/asar`, `@electron/universal`, `glob`, `minimatch` e `rimraf`), workflow de build/assinatura do SignPath e documentação de segurança atualizada.
+- [x] **1.0.3:** assistente de primeira execução reexecutável, token local do gateway com comparação em tempo constante e `Authorization: Bearer`, validação de Host/Origin, CSP/COOP/CORP, CI do app com Dependabot, bandeja do Windows com inicialização opcional e 226 testes automatizados.
 - [ ] **Assinatura real:** o código do app já está público em `orbe-studio/` e o workflow `.github/workflows/orbe-studio-sign.yml` está pronto. Falta a aprovação da conta/organização no SignPath Foundation e a configuração dos secrets; até lá o instalador continua sem assinatura.
 - [ ] **Próxima fase:** curadoria de envios da comunidade e formulário de submissão, ainda sem contas ou pagamentos.
 - [ ] Contas, avaliações, conteúdo adulto separado e marketplace pago somente depois de base legal, moderação e idade verificada.

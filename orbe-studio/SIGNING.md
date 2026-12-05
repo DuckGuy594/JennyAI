@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-A 1.0.0, a 1.0.1 e a 1.0.2 são distribuídas **sem assinatura Authenticode**.
+A 1.0.0, a 1.0.1, a 1.0.2 e a 1.0.3 são distribuídas **sem assinatura Authenticode**.
 O Windows SmartScreen pode mostrar "Windows protegeu o seu PC". O SHA-256
 publicado na release continua sendo a forma de conferir o arquivo.
 
@@ -64,7 +64,7 @@ portátil e o JAR do addon.
 ## Verificação
 
 ```powershell
-Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.2-win-x64.exe" |
+Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.3-win-x64.exe" |
   Format-List Status, StatusMessage, SignerCertificate
 ```
 
@@ -80,7 +80,7 @@ $env:CSC_LINK = "C:\caminho\certificado.pfx"
 $env:CSC_KEY_PASSWORD = "senha"
 npm run signing:check
 npm run build:installer
-Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.2-win-x64.exe"
+Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.3-win-x64.exe"
 ```
 
 O `electron-builder` assina o executável do app e o instalador NSIS. Um
