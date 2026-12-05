@@ -83,6 +83,11 @@ const state = {
   refreshing: false,
   ageGateOpen: false,
   ageBlocked: false,
+  wizardOpen: false,
+  wizardStep: "welcome",
+  wizardBusy: false,
+  wizardVoiceOk: false,
+  wizardLibrary: null,
   restoreSource: null,
   restorePreview: null,
   restoreSections: { profiles: true, history: true, settings: true, packs: true },
@@ -106,6 +111,7 @@ let toastTimer = null;
 let previewAudio = null;
 let chatAbort = null;
 let chatRenderFrame = 0;
+let wizardLibraryPromise = null;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -1335,6 +1341,7 @@ function paletteItems() {
     { id: "action:download-backup", label: "Baixar backup", icon: icon.download, run: () => downloadBackup() },
     { id: "action:restore", label: "Restaurar backup", icon: icon.upload, run: () => openRestoreModal() },
     { id: "action:backup-folder", label: "Abrir pasta de backups", icon: icon.box, run: () => openBackupFolder() },
+    { id: "action:wizard", label: "Assistente de configuração", icon: icon.spark, run: () => openWizard("welcome") },
     { id: "action:help", label: "Ajuda rápida", icon: icon.help, run: () => openHelpModal() },
     { id: "action:theme", label: "Alternar tema", icon: icon.spark, run: () => toggleTheme() }
   ].map((entry) => ({ ...entry, group: "actions" }));
@@ -3713,7 +3720,7 @@ async function acceptAgeNotice() {
   closeModal({ force: true });
   render();
   toast(t("Aviso aceito."));
-  maybeShowHelp();
+  if (!maybeShowWizard()) maybeShowHelp();
 }
 
 function declineAgeNotice() {
@@ -3780,8 +3787,403 @@ function openHelpModal({ firstRun = false } = {}) {
         </ol>
         <p class="card-note">${t("Dica: o botão ? no topo reabre esta ajuda.")}</p>
       </div>`,
-    footer: `<button class="btn primary" data-action="close-modal">${t("Entendi")}</button>`
+    footer: `<button class="btn ghost" data-action="open-wizard">${icon.spark} ${t("Refazer configuração")}</button>
+             <button class="btn primary" data-action="close-modal">${t("Entendi")}</button>`
   });
+}
+
+/* ------------------------- Assistente de configuração ------------------------- */
+
+const WIZARD_DONE_KEY = "orbe.wizardDone";
+const WIZARD_STEPS = ["welcome", "backend", "voice", "addon", "done"];
+
+function wizardWasDone() {
+  return localStorage.getItem(WIZARD_DONE_KEY) === "1";
+}
+
+function markWizardDone() {
+  localStorage.setItem(WIZARD_DONE_KEY, "1");
+}
+
+function wizardModelInstalled(name, installed) {
+  if (!name) return false;
+  if (installed.has(name) || installed.has(`${name}:latest`)) return true;
+  return [...installed].some((item) => item.startsWith(`${name}:`) || item.startsWith(`${name}-`));
+}
+
+function wizardStatusRow(tone, title, detail = "", actionHtml = "") {
+  return `
+    <div class="health-item ${esc(tone)}">
+      <span class="health-dot">${tone === "success" ? icon.check : tone === "warn" ? icon.warning : icon.info}</span>
+      <div class="health-copy">
+        <strong>${esc(title)}</strong>
+        ${detail ? `<span>${detail}</span>` : ""}
+      </div>
+      ${actionHtml}
+    </div>`;
+}
+
+function loadWizardLibrary(force = false) {
+  if (force) state.wizardLibrary = null;
+  if (state.wizardLibrary) return Promise.resolve(state.wizardLibrary);
+  if (wizardLibraryPromise) return wizardLibraryPromise;
+  wizardLibraryPromise = api("/api/library")
+    .then((data) => {
+      state.wizardLibrary = data;
+      return data;
+    })
+    .catch(() => null)
+    .finally(() => {
+      wizardLibraryPromise = null;
+    });
+  return wizardLibraryPromise;
+}
+
+async function refreshWizardBackend() {
+  if (state.wizardBusy) return;
+  state.wizardBusy = true;
+  try {
+    await Promise.all([
+      loadOllamaStatus(),
+      refreshModels({ silent: true }),
+      loadWizardLibrary(true)
+    ]);
+  } finally {
+    state.wizardBusy = false;
+  }
+  if (state.wizardOpen && state.wizardStep === "backend") renderWizard();
+}
+
+async function refreshWizardVoice() {
+  await refreshTtsStatus();
+  if (state.wizardOpen && state.wizardStep === "voice") renderWizard();
+}
+
+async function refreshWizardAddon() {
+  await refreshStatus();
+  if (state.wizardOpen && state.wizardStep === "addon") renderWizard();
+}
+
+function maybeShowWizard() {
+  if (!state.ready || state.ageBlocked || state.ageGateOpen || wizardWasDone()) return false;
+  if ($("#modal")?.open) return false;
+  openWizard("welcome");
+  return true;
+}
+
+function openWizard(step = "welcome") {
+  if (!state.ready) return;
+  if (step === "welcome") state.wizardVoiceOk = false;
+  state.wizardOpen = true;
+  state.wizardStep = step;
+  renderWizard();
+  if (step === "backend") refreshWizardBackend();
+  else if (step === "voice") refreshWizardVoice();
+  else if (step === "addon") refreshWizardAddon();
+}
+
+function renderWizard() {
+  const index = Math.max(0, WIZARD_STEPS.indexOf(state.wizardStep));
+  openModal({
+    title: t("Assistente de configuração"),
+    subtitle: t("Três passos para conversar no jogo."),
+    iconHtml: icon.spark,
+    wide: true,
+    body: `${wizardProgressHtml(index)}${wizardBody(state.wizardStep)}`,
+    footer: wizardFooter(state.wizardStep)
+  });
+}
+
+function wizardProgressHtml(index) {
+  const labels = [t("Boas-vindas"), t("Backend"), t("Voz"), t("Conexão"), t("Pronto")];
+  return `
+    <div class="wizard-progress" role="list" aria-label="${esc(t("Etapa {current} de {total}", { current: index + 1, total: labels.length }))}">
+      ${labels.map((label, position) => `
+        <span class="wizard-progress-step ${position < index ? "done" : position === index ? "active" : ""}" role="listitem">
+          <span>${position + 1}</span>${esc(label)}
+        </span>`).join("")}
+    </div>`;
+}
+
+function wizardFooter(step) {
+  if (step === "welcome") {
+    return `<button class="btn ghost" data-action="wizard-skip">${t("Pular por enquanto")}</button>
+            <button class="btn primary" data-action="wizard-next">${t("Começar")}</button>`;
+  }
+  if (step === "done") {
+    return `<button class="btn ghost" data-action="wizard-finish">${t("Concluir")}</button>
+            <button class="btn primary" data-action="wizard-open-chat">${icon.chat} ${t("Abrir conversa")}</button>`;
+  }
+  return `<button class="btn ghost" data-action="wizard-back">${t("Voltar")}</button>
+          <button class="btn ghost" data-action="wizard-skip">${t("Pular")}</button>
+          <button class="btn primary" data-action="wizard-next">${t("Continuar")}</button>`;
+}
+
+function wizardBody(step) {
+  if (step === "backend") return wizardBackendBody();
+  if (step === "voice") return wizardVoiceBody();
+  if (step === "addon") return wizardAddonBody();
+  if (step === "done") return wizardDoneBody();
+  return wizardWelcomeBody();
+}
+
+function wizardWelcomeBody() {
+  return `
+    <div class="wizard-intro">
+      <div class="model-icon">${icon.spark}</div>
+      <div>
+        <p class="modal-text"><strong>${t("Bem-vindo ao Orbe Studio")}</strong></p>
+        <p class="modal-text">${t("Vamos verificar o backend, a voz e a conexão com o jogo. Você pode pular qualquer etapa e refazer depois na Ajuda.")}</p>
+      </div>
+    </div>
+    <div class="health-list">
+      ${wizardStatusRow("info", t("Backend local"), t("O Ollama roda modelos no seu PC, de graça e sem conta. Se ele já estiver aberto, o Orbe Studio encontra sozinho."))}
+      ${wizardStatusRow("info", t("Voz local"), t("Fala no jogo com a voz do Windows, offline e sem custo."))}
+      ${wizardStatusRow("info", t("Conexão com o jogo"), t("O addon conversa com este painel em 127.0.0.1."))}
+    </div>
+    <p class="card-note">${t("Nada é enviado para a nuvem neste passo a passo. As chaves de API ficam no seu PC.")}</p>`;
+}
+
+function wizardBackendBody() {
+  const ollama = state.ollama ?? {};
+  const online = Boolean(ollama.online);
+  const installed = new Set((ollama.models ?? []).map((model) => model.name).filter(Boolean));
+  const library = state.wizardLibrary;
+  const recommendation = library?.recommendation;
+  const recommended = (library?.models ?? []).find((model) => model.id === recommendation?.modelId) ?? null;
+  const defaultModel = state.settings?.defaultModel || state.models?.defaultModel || "";
+  const modelName = defaultModel || recommended?.name || "";
+  const ready = wizardModelInstalled(modelName, installed);
+  const installedLabel = countText(installed.size, "modelo instalado", "modelos instalados");
+  const rows = [];
+
+  if (online) {
+    rows.push(wizardStatusRow("success", t("Ollama online"), esc(ollama.url || "")));
+  } else {
+    rows.push(wizardStatusRow("warn", t("Ollama offline"), esc(ollama.error || t("O Ollama não está aberto. Abra o aplicativo e tente de novo."))));
+  }
+
+  if (online) {
+    if (ready) {
+      rows.push(wizardStatusRow("success", t("Modelo pronto"), `${esc(modelName)}<br>${esc(installedLabel)}`));
+    } else if (recommended) {
+      const size = recommended.sizeGb ? `~${formatGb(recommended.sizeGb)} GB` : "";
+      rows.push(wizardStatusRow("warn", t("Recomendado para este PC"), `${esc(recommended.name)}${size ? ` · ${esc(size)}` : ""}<br>${esc(installedLabel)}`));
+    } else {
+      rows.push(wizardStatusRow("warn", t("Nenhum modelo baixado ainda."), esc(installedLabel)));
+    }
+  }
+
+  const actions = [];
+  if (!online) {
+    actions.push(`<button class="btn primary small" data-action="wizard-start-ollama" ${state.ollamaBusy ? "disabled" : ""}>${icon.spark} ${t("Abrir Ollama")}</button>`);
+    actions.push(`<button class="btn ghost small" data-action="wizard-refresh-backend">${icon.refresh} ${t("Tentar de novo")}</button>`);
+    actions.push(`<a class="btn ghost small" href="https://ollama.com/download" target="_blank" rel="noreferrer">${icon.external} ${t("Baixar o Ollama")}</a>`);
+  } else if (!ready && recommended) {
+    actions.push(`<button class="btn primary small" data-action="wizard-pull" data-model="${esc(recommended.name)}" ${state.pull ? "disabled" : ""}>${icon.download} ${esc(t("Baixar {model}", { model: recommended.name }))}</button>`);
+    actions.push(`<button class="btn ghost small" data-action="wizard-refresh-backend">${icon.refresh} ${t("Atualizar")}</button>`);
+  } else {
+    actions.push(`<button class="btn ghost small" data-action="wizard-refresh-backend">${icon.refresh} ${t("Atualizar")}</button>`);
+  }
+
+  return `
+    <div class="health-list">${rows.join("")}</div>
+    <div class="wizard-actions">${actions.join("")}</div>
+    <p class="card-note">${t("Você pode continuar sem modelo e configurar depois em Configurações.")}</p>
+    <p class="card-note">${t("Se você já usa um provedor de nuvem, pode pular esta etapa.")}</p>`;
+}
+
+function wizardVoiceBody() {
+  const tts = state.tts ?? {};
+  const enabled = tts.enabled !== false;
+  const available = Boolean(tts.available);
+  const voice = tts.voice || "";
+  const engine = tts.engine === "piper" ? "Piper" : "Windows SAPI";
+  const reason = !enabled
+    ? t("A voz está desativada. Ative para ouvir as personagens no jogo.")
+    : tts.reason === "voice_not_found"
+      ? t("A voz escolhida não foi encontrada. Escolha outra voz nas Configurações.")
+      : tts.reason === "piper_missing"
+        ? t("O Piper está selecionado, mas o executável ou a voz não foi configurado.")
+        : tts.reason === "no_voice"
+          ? t("O Windows não tem uma voz pt-BR instalada. Instale em Configurações do Windows > Hora e idioma > Fala, ou configure o Piper.")
+          : t("Não encontrei uma voz local pronta. Confira as Configurações de voz do Windows ou do Piper.");
+
+  const rows = [];
+  if (!enabled) {
+    rows.push(wizardStatusRow("warn", t("Voz desativada"), esc(reason)));
+  } else if (available) {
+    rows.push(wizardStatusRow("success", t("Voz pronta"), `${esc(voice)} · ${esc(engine)}`));
+  } else {
+    rows.push(wizardStatusRow("warn", t("Voz não configurada"), esc(reason)));
+  }
+  if (state.wizardVoiceOk) {
+    rows.push(wizardStatusRow("success", t("Voz testada."), esc(voice || engine)));
+  }
+
+  const actions = [];
+  if (!enabled) {
+    actions.push(`<button class="btn primary small" data-action="wizard-enable-voice">${icon.spark} ${t("Ativar voz local")}</button>`);
+  } else {
+    actions.push(`<button class="btn primary small" data-action="wizard-test-voice">${icon.spark} ${t("Testar voz")}</button>`);
+  }
+  actions.push(`<button class="btn ghost small" data-action="wizard-open-settings">${icon.sliders} ${t("Abrir configurações")}</button>`);
+
+  return `
+    <div class="health-list">${rows.join("")}</div>
+    <div class="wizard-actions">${actions.join("")}</div>
+    <p class="card-note">${t("Se a voz não tocar, confira as configurações de áudio do Windows.")}</p>`;
+}
+
+function wizardAddonBody() {
+  const client = clientInfo();
+  const rows = [
+    wizardStatusRow(
+      client.connected ? "success" : "warn",
+      client.connected ? t("Addon conectado") : t("Aguardando o addon"),
+      client.connected
+        ? esc(t("Última chamada {when} ({route}).", { when: client.when, route: client.route }))
+        : esc(t("Abra o jogo para testar a conexão."))
+    )
+  ];
+  return `
+    <div class="health-list">${rows.join("")}</div>
+    <div class="base-url">
+      <code>${esc(baseUrl())}</code>
+      <button class="icon-btn" data-action="copy" data-copy="${esc(baseUrl())}" title="${t("Copiar endereço")}" aria-label="${t("Copiar endereço")}">${icon.copy}</button>
+    </div>
+    <ol class="steps">
+      <li>${t("Abra <code>config/jennyai.json</code> na pasta do JennyAI.")}</li>
+      <li>${t("Defina <code>baseUrl</code> com o endereço acima e deixe <code>gameKey</code> vazio.")}</li>
+      <li>${t("Deixe <code>voiceId</code> como <code>orbe</code> para ouvir as falas com a voz local; desde o addon 2.2.3, vazio também usa <code>orbe</code>. Use <code>enableVoice: false</code> para desligar.")}</li>
+      <li>${t("Entre no mundo e converse com qualquer personagem.")}</li>
+    </ol>
+    <div class="wizard-actions">
+      <button class="btn primary small" data-action="wizard-test-connection" ${state.connectionBusy ? "disabled" : ""}>${icon.spark} ${state.connectionBusy ? t("Testando...") : t("Testar conexão")}</button>
+      <button class="btn ghost small" data-action="copy" data-copy="${esc(baseUrl())}">${icon.copy} ${t("Copiar endereço")}</button>
+    </div>
+    <p class="card-note">${t("A conexão é local. O jogo fala com este PC, não com a internet.")}</p>`;
+}
+
+function wizardDoneBody() {
+  const ollama = state.ollama ?? {};
+  const installed = new Set((ollama.models ?? []).map((model) => model.name).filter(Boolean));
+  const defaultModel = state.settings?.defaultModel || state.models?.defaultModel || "";
+  const preferredReady = defaultModel ? wizardModelInstalled(defaultModel, installed) : false;
+  const backendReady = Boolean(ollama.online) && (preferredReady || installed.size > 0);
+  const voiceReady = Boolean(state.tts?.available);
+  const addonReady = clientInfo().connected;
+  const allReady = backendReady && voiceReady && addonReady;
+  const backendDetail = !ollama.online
+    ? t("Ollama offline")
+    : preferredReady
+      ? defaultModel
+      : installed.size > 0
+        ? countText(installed.size, "modelo instalado", "modelos instalados")
+        : t("Nenhum modelo baixado ainda.");
+  const rows = [
+    wizardStatusRow(backendReady ? "success" : "warn", t("Backend"), esc(backendDetail)),
+    wizardStatusRow(
+      voiceReady ? "success" : "warn",
+      t("Voz"),
+      voiceReady ? esc(state.tts?.voice || t("Pronto")) : esc(t("Voz não configurada"))
+    ),
+    wizardStatusRow(
+      addonReady ? "success" : "warn",
+      t("Conexão com o jogo"),
+      addonReady ? esc(t("Addon conectado")) : esc(t("Aguardando o addon"))
+    )
+  ];
+  return `
+    <div class="wizard-intro">
+      <div class="model-icon">${allReady ? icon.check : icon.spark}</div>
+      <div>
+        <p class="modal-text"><strong>${allReady ? t("Tudo pronto") : t("Quase pronto")}</strong></p>
+        <p class="modal-text">${t("Você pode refazer este assistente em Ajuda ou Configurações.")}</p>
+      </div>
+    </div>
+    <div class="health-list">${rows.join("")}</div>
+    <p class="card-note">${t("Abra a Conversa para testar ou entre no jogo e fale perto da personagem.")}</p>`;
+}
+
+function wizardNext() {
+  const index = WIZARD_STEPS.indexOf(state.wizardStep);
+  if (index < 0 || index >= WIZARD_STEPS.length - 1) return;
+  openWizard(WIZARD_STEPS[index + 1]);
+}
+
+function wizardBack() {
+  const index = WIZARD_STEPS.indexOf(state.wizardStep);
+  if (index <= 0) return;
+  openWizard(WIZARD_STEPS[index - 1]);
+}
+
+function finishWizard({ showHelp = true, goChat = false } = {}) {
+  markWizardDone();
+  state.wizardOpen = false;
+  state.wizardStep = "welcome";
+  state.wizardVoiceOk = false;
+  closeModal({ force: true });
+  if (goChat) {
+    navigate("chat");
+    return;
+  }
+  render();
+  if (showHelp) maybeShowHelp();
+}
+
+async function wizardPullModel(model) {
+  const name = String(model ?? "").trim();
+  if (!name) return;
+  state.wizardStep = "backend";
+  await pullModel(name);
+  state.wizardLibrary = null;
+  openWizard("backend");
+}
+
+async function wizardEnableVoice() {
+  try {
+    const result = await api("/api/settings", {
+      method: "PUT",
+      body: { ttsEnabled: true }
+    });
+    state.settings = result.settings;
+    if (state.status?.settings) state.status.settings = result.settings;
+    await refreshTtsStatus();
+    toast(t("Voz ativada."));
+  } catch (error) {
+    toast(error.message, true);
+  }
+  if (state.wizardOpen && state.wizardStep === "voice") renderWizard();
+}
+
+async function wizardTestVoice(button) {
+  if (button) button.disabled = true;
+  try {
+    const result = await api("/api/tts/test", {
+      method: "POST",
+      body: { voice: state.tts?.voice ?? "" }
+    });
+    state.wizardVoiceOk = true;
+    playTtsPreview(result.audio);
+    toast(t("Reproduzindo a voz local."));
+  } catch (error) {
+    state.wizardVoiceOk = false;
+    toast(error.message, true);
+  } finally {
+    if (state.wizardOpen && state.wizardStep === "voice") renderWizard();
+  }
+}
+
+async function wizardTestConnection() {
+  await testConnection();
+  await refreshStatus();
+  if (state.wizardOpen && state.wizardStep === "addon") renderWizard();
+}
+
+function wizardOpenSettings() {
+  finishWizard({ showHelp: false });
+  navigate("settings");
 }
 
 async function runAutoBackupNow() {
@@ -4203,6 +4605,18 @@ function renderSettings() {
         </div>
       </div>
       ${cloudCard}
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>${t("Assistente de configuração")}</h2>
+            <p>${t("Detecta o Ollama, testa a voz e mostra como conectar o addon.")}</p>
+          </div>
+          <span class="badge accent">${t("Primeiro uso")}</span>
+        </div>
+        <p class="card-note">${t("Você pode refazer este passo a passo quando quiser; nada é alterado sem sua confirmação.")}</p>
+        <button class="btn ghost" data-action="open-wizard">${icon.spark} ${t("Refazer configuração")}</button>
+      </div>
 
       <div class="card">
         <div class="card-head">
@@ -6145,7 +6559,7 @@ async function loadAll({ announce = false } = {}) {
   render();
   if (!state.updaterInitialized) initUpdater();
   maybeShowAgeNotice();
-  if (ageNoticeAccepted()) maybeShowHelp();
+  if (ageNoticeAccepted() && !maybeShowWizard()) maybeShowHelp();
   if (state.page === "library" && !state.library && !state.libraryLoading) loadLibrary();
   if (announce) toast(t("Dados atualizados."));
 }
@@ -6375,7 +6789,8 @@ function bindEvents() {
           openCompareModal();
           break;
         case "close-modal":
-          closeModal();
+          if (state.wizardOpen) finishWizard();
+          else closeModal();
           break;
         case "confirm": {
           const run = confirmAction;
@@ -6431,6 +6846,44 @@ function bindEvents() {
           break;
         case "open-help":
           openHelpModal();
+          break;
+        case "open-wizard":
+          openWizard("welcome");
+          break;
+        case "wizard-next":
+          wizardNext();
+          break;
+        case "wizard-back":
+          wizardBack();
+          break;
+        case "wizard-skip":
+        case "wizard-finish":
+          finishWizard();
+          break;
+        case "wizard-open-chat":
+          finishWizard({ showHelp: false, goChat: true });
+          break;
+        case "wizard-start-ollama":
+          await startOllama();
+          if (state.wizardOpen && state.wizardStep === "backend") renderWizard();
+          break;
+        case "wizard-refresh-backend":
+          await refreshWizardBackend();
+          break;
+        case "wizard-pull":
+          await wizardPullModel(target.dataset.model ?? "");
+          break;
+        case "wizard-enable-voice":
+          await wizardEnableVoice();
+          break;
+        case "wizard-test-voice":
+          await wizardTestVoice(target);
+          break;
+        case "wizard-open-settings":
+          wizardOpenSettings();
+          break;
+        case "wizard-test-connection":
+          await wizardTestConnection();
           break;
         case "apply-library-preset":
           await applyLibraryPreset(target.dataset.profile, target.dataset.preset);
@@ -6754,10 +7207,14 @@ function bindEvents() {
 
   const modal = $("#modal");
   modal?.addEventListener("click", (event) => {
-    if (event.target === modal && !state.ageGateOpen) closeModal();
+    if (event.target !== modal) return;
+    if (state.ageGateOpen || state.wizardOpen) return;
+    closeModal();
   });
   modal?.addEventListener("cancel", (event) => {
-    if (state.ageGateOpen) event.preventDefault();
+    if (!state.ageGateOpen && !state.wizardOpen) return;
+    event.preventDefault();
+    if (state.wizardOpen) finishWizard();
   });
   modal?.addEventListener("close", () => {
     confirmAction = null;
@@ -6765,9 +7222,10 @@ function bindEvents() {
     state.packImport = null;
     state.applyPack = null;
     state.restoreSource = null;
-  state.restorePreview = null;
-  state.restoreBusy = false;
+    state.restorePreview = null;
+    state.restoreBusy = false;
     state.ageGateOpen = false;
+    state.wizardOpen = false;
     modal.classList.remove("wide", "locked");
   });
 
