@@ -279,6 +279,15 @@ O Orbe Tools ainda não recebe envio da comunidade. A aplicação de pacotes aos
 - **Build:** `latest.yml`, `app-update.yml` e `.blockmap` são gerados pelo electron-builder; o release precisa publicar os três junto do `.exe` e do ZIP.
 - **Testes:** 205 testes automatizados, incluindo travas de formato, preferência de atualização e helpers de disponibilidade/notas/erros do updater.
 
+## O que existe no código atual (não publicado)
+
+- **Assistente de primeira execução:** aviso 18+, boas-vindas, escolha de backend, teste de voz local, conferência do addon, resumo e ajuda; abre na primeira execução e pode ser refeito pelas Configurações sem mudar schema.
+- **Token local do gateway:** instalações novas geram 32 bytes em `gateway-token.txt`; instalações antigas continuam sem token para não quebrar o addon. Configurações podem gerar, rotacionar ou remover o token; `token` em `config.json` ou `GATEWAY_TOKEN` vence e fica travado na interface. A comparação é em tempo constante e `Authorization: Bearer` é aceito além de `player2-game-key`.
+- **Host/Origin e cabeçalhos:** requisições de outros sites são recusadas com `403`; `host` `0.0.0.0`/`::` desliga a checagem estrita de forma explícita. Respostas da UI ganham CSP com `object-src`/`frame-src`, COOP, CORP e Permissions-Policy; `401` inclui `WWW-Authenticate`.
+- **CI e validação:** `.github/workflows/orbe-studio-ci.yml` roda auditoria, testes, `release:check` e build portátil em `windows-latest`; Dependabot semanal para npm e mensal para actions; `VALIDATION.md` traz a matriz manual; `scripts/provider-smoke.mjs` testa chaves reais fornecidas pelo usuário sem gravá-las.
+- **Bandeja e inicialização:** ícone na bandeja com abrir/ocultar/sair; **Fechar para a bandeja** desligado por padrão; **Iniciar com o Windows** só no app empacotado, com `--hidden`. Preferências em `app-preferences.json` no userData do Electron, sem tocar em `profiles.json`.
+- **Validação:** 226/226 testes, `npm audit --audit-level=high` com 0 achados, smoke do pacote portátil 14/14 (token, 401/200, Host/Origin, CSP/COOP/CORP e remoção do token) e smoke do Electron confirmando preferências, close-to-tray e saída com código 0. ZIP local com 161.485.171 bytes e SHA-256 `10CCC04A772F5836A469C2EDE2D70C6D8701D0D37AA96A6C6480A0D441E38091`. Sem bump de versão, tag ou release nesta etapa.
+
 ## Arquitetura atual
 
 ```text
@@ -293,8 +302,10 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
                               +-- app/catalog (catálogo curado embutido)
 ```
 
-- `app/main.cjs` sobe o gateway no processo principal e abre a janela.
+- `app/main.cjs` sobe o gateway no processo principal, abre a janela, mantém a bandeja e aplica as preferências nativas.
+- `app/preferences.cjs` lê e grava `app-preferences.json` no userData do Electron (bandeja e inicialização), separado dos perfis.
 - `src/server.js` serve `/v1/*`, `/api/*` e `/ui/*`.
+- `src/token.js` gera, lê e remove o token local; `src/security.js` valida Host/Origin e monta os cabeçalhos de segurança.
 - `src/profiles.js` persiste perfis, configurações, histórico e resumo de memória em JSON atômico.
 - `src/memory.js` dobra falas antigas em um resumo extrativo local, sem chamada ao modelo.
 - `src/metrics.js` mantém amostras em memória, calcula percentis/tokens por segundo e sugere preset.
@@ -310,13 +321,15 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - `src/backup.js` define o formato `orbe-backup`, valida limites e monta o arquivo sem chaves.
 - `src/migrate.js` copia os dados da pasta antiga do JennyAI Local para a pasta do Orbe Studio, com fallback.
 - A UI é HTML/CSS/JS sem bundler; CSP restringe script e conexões à própria origem.
-- O preload expõe apenas o necessário (abrir a pasta de dados) em `window.orbe`.
+- O preload expõe apenas o necessário (pasta de dados, tema, atualizações e preferências da bandeja) em `window.orbe`.
 
 ## Segurança e privacidade
 
 - Escuta em `127.0.0.1` por padrão.
 - Sem telemetria, anúncio, conta ou chave embutida.
-- `gameKey` vazio por padrão; token opcional para rede local.
+- Instalações novas usam um token local de 32 bytes em `gateway-token.txt`; instalações antigas continuam sem token para compatibilidade. `config.json`/`GATEWAY_TOKEN` vencem e a interface não os altera. A comparação é em tempo constante e `Authorization: Bearer` também é aceito.
+- Requisições com `Host`/`Origin` de outro site recebem `403`, mesmo com o header da UI; `host` `0.0.0.0`/`::` desliga a checagem estrita e deixa o token como proteção principal.
+- A UI entrega CSP com `object-src`/`frame-src`, COOP, CORP e Permissions-Policy; `/api/diagnostics` mostra apenas `tokenConfigured`, nunca o token.
 - Histórico local; console não registra texto de conversa.
 - Chaves de nuvem em arquivo separado, mascaradas na UI e nunca devolvidas pela API. No app, `secrets.json` é criptografado com DPAPI; cada provedor tem a própria chave.
 - Backup pela interface não inclui chaves; restaurar cria uma cópia de segurança antes de substituir os dados.
@@ -355,6 +368,9 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] Incluir avisos de licença do Electron/Chromium no pacote.
 - [x] Primeiro uso: detectar Ollama, sugerir modelo/preset na Biblioteca e explicar o `baseUrl` na Visão geral.
 - [x] Backup/restauração de perfis, histórico, configurações e pacotes pela interface, com cópia de segurança antes de restaurar.
+- [x] Bandeja do Windows com **Fechar para a bandeja** opcional e **Iniciar com o Windows** na versão empacotada, sem alterar os perfis.
+- [x] CI do app com auditoria, testes, `release:check` e build portátil; Dependabot e matriz de validação em `VALIDATION.md`.
+- [ ] Publicar a próxima versão com token/Host-Origin, CI e bandeja depois da revisão final; a 1.0.2 continua sendo a última release pública.
 
 ### M3 — TTS local (PT-BR) (0.11.0) — concluído
 
