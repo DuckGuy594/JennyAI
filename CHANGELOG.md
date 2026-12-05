@@ -1,5 +1,16 @@
 # Changelog
 
+## Orbe Studio 0.16.1 — 2026-12-04
+
+- Added **Backup 2.0**: restore preview before applying, automatic-backup list, local `.json` file picker and an **Open backup folder** action.
+- Restores can be complete or selective by **profiles** (persona, prompt, preset and memory), **history** (messages only), **settings** and **packs**. Unchecked sections stay unchanged; history without profiles applies only to characters that already exist.
+- Every restore still writes a `pre-restore-*.json` safety copy. API keys remain excluded.
+- `POST /api/backup/preview` summarizes date, version, profiles, messages, packs and settings without mutating data. `/api/restore` accepts either a backup object or a validated `auto-backup-*.json` filename; path traversal is rejected.
+- Added 26 translated strings in English, Spanish and Russian, plus light-theme and small-screen styles for the restore modal.
+- Validation: 155/155 app tests; browser flow covered automatic-backup preview, history-only restore (Jenny 4 → 2 messages without changing model/language), section toggles, file preview, backup-folder fallback, light theme and a clean console; portable ZIP smoke on an isolated data directory and port 4403 confirmed `/health` 0.16.1, NPC smoke, `/ui/`, connection test, support bundle, preview, selective restore and traversal rejection (400); installer silently installed/uninstalled while preserving `%APPDATA%\Orbe Studio`.
+- `Orbe-Studio-0.16.1-win-x64.zip`: 160,463,328 bytes, SHA-256 `4D1F02F3371BD028922A2111339B862B044E513D5105501774E6F9AFCCF74AC8`. `Orbe-Studio-Setup-0.16.1-win-x64.exe`: 122,488,062 bytes, SHA-256 `9160889CE098D28054CD0937B42CBB2601899469245E5C98872C38751D74CF80`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.16.0 — 2026-12-04
 
 - Added a **studio health checklist** to the Overview: gateway, active backend, default model, last addon call and automatic backup, each with a direct action and a ready-count badge.
