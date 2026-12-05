@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.2 — 2026-12-04
+
+- Made the in-game unreachable message name the configured backend. When `baseUrl` points to Orbe Studio (anything that is not Player2 or port `4315`), the addon now says “O Orbe Studio não está ligado”; when it points to Player2, the Player2 wording is kept. The message uses a `%s` placeholder in all 11 language files, and a regression test covers both backends.
+- Updated the portable app asset and added a Windows installer for **Orbe Studio 0.15.0**:
+  - **3D model viewer:** opens Blockbench `.bbmodel` projects and Blender-exported `.glb`/`.gltf`, with animation playback, statistics, a Minecraft/GeckoLib checklist, GLB export, PNG capture and up to 12 recent files stored locally in IndexedDB. Files are processed in the app window and are never uploaded. Direct `.blend` support is out of scope; export to `.glb`/`.gltf` in Blender.
+  - **Light/dark theme:** persisted in settings, applied on boot and synced with the Electron title bar.
+  - **Automatic backup:** enabled by default every 24 hours, keeps 7 rotated copies in `data/backups`, never includes API keys, and adds a **Fazer backup agora** action.
+  - **GPU/VRAM detection:** local detection through `nvidia-smi`, the Windows driver registry or macOS `system_profiler`, cached for 10 minutes. VRAM only caps the Library recommendation downward.
+  - **Windows installer:** per-user NSIS x64 installer with desktop and Start Menu shortcuts, selectable install folder and uninstall that preserves `%APPDATA%\Orbe Studio`. The portable ZIP remains available. The installer is unsigned, so SmartScreen may warn.
+- Validation: addon 56/56 tests; app 145/145 tests; Electron viewer loaded an embedded-base64 `.gltf` (1 mesh, 12 triangles, 1 animation), saved a recent entry, exported GLB and PNG with a clean console; light theme and automatic backup were exercised; the final installer was silently installed and uninstalled, creating and removing both shortcuts while preserving a marker in `%APPDATA%\Orbe Studio`.
+- `jennyai-2.2.2.jar`: 447,868 bytes, SHA-256 `6D2F6D64024C31C6C3ABEA08738349012E0D8D5ADD3825CD20017530B7895D70`. `Orbe-Studio-0.15.0-win-x64.zip`: 160,440,698 bytes, SHA-256 `535D067ABFA12E0D6CFC94C77C6649048673328A2686F7E573C7769BF533204A`. `Orbe-Studio-Setup-0.15.0-win-x64.exe`: 122,470,826 bytes, SHA-256 `EDE7948EC733D28ACFDB7870BC758BF74CBFC01F04CDA0512AA32EE19402E692`.
+- No other gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.0 and 2.2.1 release history and assets are preserved.
+
 ## 2.2.1 — 2026-12-04
 
 - Added `pt_pt` and the regional Spanish language files (`es_ar`, `es_cl`, `es_ec`, `es_mx`, `es_uy`, `es_ve`) as copies of the existing translations, so the radial menu and the rest of the addon follow the game locale instead of falling back to English. All 72 compiled classes remain byte-identical to 2.2.0; only language resources and version metadata changed.

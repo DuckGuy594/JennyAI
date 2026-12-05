@@ -3,7 +3,7 @@
   "id": "jennyai",
   "version": "${version}",
   "name": "Jenny AI",
-  "description": "Unofficial AI companion addon for Pleasure Horizons. Connects compatible NPCs to JennyAI Local (recommended) or Player2 (optional) for in-character chat, relationship progression, autonomy, animations and a radial interaction menu. Requires Pleasure Horizons and a compatible AI backend; no assets from the original mod are bundled.",
+  "description": "Unofficial AI companion addon for Pleasure Horizons. Connects compatible NPCs to Orbe Studio (recommended, formerly JennyAI Local) or Player2 (optional) for in-character chat, relationship progression, autonomy, animations and a radial interaction menu. Requires Pleasure Horizons and a compatible AI backend; no assets from the original mod are bundled.",
   "authors": ["DuckGuy594"],
   "contact": {
     "homepage": "https://github.com/DuckGuy594/JennyAI",

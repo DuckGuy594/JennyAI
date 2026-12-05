@@ -1030,8 +1030,14 @@ public class JennyAi implements ModInitializer {
             }
         } catch (Exception e) {
             LOG.warn("[jennyai] falha ao falar com o Player2: {}", e.toString());
-            notice(sender, msg(sender, "jennyai.msg.player2.unreachable"));
+            notice(sender, msg(sender, "jennyai.msg.player2.unreachable", backendLabel()));
         }
+    }
+
+    /** Nome do app que o addon está tentando alcançar, usado na mensagem de erro. */
+    private String backendLabel() {
+        String url = cfg.baseUrl == null ? "" : cfg.baseUrl.toLowerCase(Locale.ROOT);
+        return url.contains("player2") || url.contains(":4315") ? "Player2" : "Orbe Studio";
     }
 
     private String player2ErrorMessage(ServerPlayer player, int status, String detail) {

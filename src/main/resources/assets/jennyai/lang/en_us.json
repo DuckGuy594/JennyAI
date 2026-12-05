@@ -151,7 +151,7 @@
   "jennyai.msg.first_meet_reset": "First interaction with %s reset. Approach again to see the gesture.",
   "jennyai.msg.demo_failed": "I could not play the animation. Check enableAnimations, the resource pack and the log.",
   "jennyai.msg.demo_played": "Demo '%s' played on %s.",
-  "jennyai.msg.player2.unreachable": "I could not reach the AI server. Is JennyAI Local open?",
+  "jennyai.msg.player2.unreachable": "I could not reach the AI server. %s is not running.",
   "jennyai.msg.player2.credits": "The AI provider is out of credits. Top up in the app and try again.",
   "jennyai.msg.player2.rate": "The AI provider is temporarily rate-limited. Wait a moment and try again.",
   "jennyai.msg.player2.auth": "The AI server refused access. Check that the app is connected and the game key is correct.",

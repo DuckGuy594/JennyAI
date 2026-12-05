@@ -151,7 +151,7 @@
   "jennyai.msg.first_meet_reset": "Primeira interação de %s reiniciada. Aproxime-se de novo para ver o gesto.",
   "jennyai.msg.demo_failed": "Não consegui tocar a animação. Confira enableAnimations, o resource pack e o log.",
   "jennyai.msg.demo_played": "Demonstração '%s' tocada em %s.",
-  "jennyai.msg.player2.unreachable": "Não consegui falar com o servidor de IA. O JennyAI Local está aberto?",
+  "jennyai.msg.player2.unreachable": "Não consegui falar com o servidor de IA. O %s não está ligado.",
   "jennyai.msg.player2.credits": "O provedor de IA está sem créditos. Recarregue no app e tente novamente.",
   "jennyai.msg.player2.rate": "O provedor de IA está temporariamente no limite de mensagens. Aguarde um pouco e tente novamente.",
   "jennyai.msg.player2.auth": "O servidor de IA recusou o acesso. Confira se o app está conectado e a chave do jogo está correta.",

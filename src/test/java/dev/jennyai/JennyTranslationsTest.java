@@ -41,6 +41,21 @@ class JennyTranslationsTest {
     }
 
     @Test
+    void unreachableMessageNamesTheBackendWithoutTheOldAppName() throws Exception {
+        for (JennyLang lang : JennyLang.values()) {
+            Map<String, String> map = load(lang.code());
+            assertNotNull(map, lang.code());
+            String template = map.get("jennyai.msg.player2.unreachable");
+            assertNotNull(template, lang.code());
+            assertTrue(template.contains("%s"), lang.code());
+            assertFalse(template.contains("JennyAI Local"), lang.code());
+            String formatted = JennyTranslations.tr(lang, "jennyai.msg.player2.unreachable", "Orbe Studio");
+            assertTrue(formatted.contains("Orbe Studio"), lang.code());
+            assertFalse(formatted.contains("%s"), lang.code());
+        }
+    }
+
+    @Test
     void unknownKeysFallBackToTheKey() {
         assertEquals("jennyai.missing.key", JennyTranslations.tr(JennyLang.ES_ES, "jennyai.missing.key"));
     }
