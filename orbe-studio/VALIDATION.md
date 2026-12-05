@@ -150,6 +150,8 @@ Artefatos da 1.1.0:
 - `Orbe-Studio-Setup-1.1.0-win-x64.exe.blockmap`: 129.966 bytes, SHA-256 `4486CCA21F9B70BEE2207F30C6DA5E0BB2C02774192DF14DE0063A6B2A10DCF0`.
 - `SHA256SUMS.txt` lista os quatro arquivos acima.
 
+Publicação pós-release: a tag `orbe-studio-v1.1.0` e a release **Orbe Studio 1.1.0** foram publicadas com cinco assets, aparecem como **Latest** em `gh release list` e os hashes locais conferem com os digests da API do GitHub (`SHA256SUMS.txt` digest `7a099b7b...`). Os assets publicados foram preservados em `work/artifacts/orbe-studio-1.1.0-published/` com os mesmos hashes.
+
 Atualização real 1.0.4 → 1.1.0: **pendente**. O instalador 1.1.0 é o mesmo formato e o `latest.yml` foi gerado, mas a atualização real pelo updater deve ser repetida numa instalação existente depois da publicação e conferida contra os dados do usuário.
 
 ## Limitações conhecidas
