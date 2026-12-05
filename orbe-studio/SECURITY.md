@@ -49,7 +49,7 @@ quando o relato for triado.
 A 1.0.1 publicada foi gerada antes do ajuste e o `npm audit` dela reporta 12
 alertas (11 moderados e 1 alto) que vêm de ferramentas de **build**, não do
 aplicativo empacotado. A 1.0.2 corrigiu isso com `overrides` no `package.json`,
-e a 1.0.3 mantém a mesma árvore:
+e a 1.0.4 mantém a mesma árvore:
 
 - `tar` 8.1.3 (corrige o alerta alto);
 - `@electron/asar` 4.3.4 e `@electron/universal` 3.0.6;
@@ -69,7 +69,7 @@ e pode quebrar o empacotamento.
 
 ## Assinatura
 
-A 1.0.0, a 1.0.1, a 1.0.2 e a 1.0.3 são distribuídas sem assinatura Authenticode. O
+A 1.0.0, a 1.0.1, a 1.0.2, a 1.0.3 e a 1.0.4 são distribuídas sem assinatura Authenticode. O
 código do app está público em `orbe-studio/` e o workflow de assinatura está
 descrito em `SIGNING.md`; a assinatura passa a valer quando o SignPath
 Foundation aprovar a conta e a política. Confira o SHA-256 publicado na

@@ -106,6 +106,7 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
 | 1.0.3 | 2026-12-05 | 11 x64 | ok | 1.0.2 → 1.0.3 ok | ok (15/15 no pacote) | ok (15/15 no pacote) | pendente | 226/226 testes; instalado e portátil 15/15; auto-update real preservou 6 perfis, pt_br, 4 backups e autoUpdate; bandeja e saída limpa (código 0) |
+| 1.0.4 | 2026-12-05 | 11 x64 | ok | 1.0.3 → 1.0.4 pendente | ok (10/10 focado) | ok (10/10 focado) | pendente | 226/226 testes; correção do aviso do catálogo em 4 idiomas |
 
 Artefatos da 1.0.3:
 
@@ -115,6 +116,13 @@ Artefatos da 1.0.3:
 - `Orbe-Studio-Setup-1.0.3-win-x64.exe.blockmap`: 129.919 bytes, SHA-256 `0C762C7DD6D8D2343768DDE39A0C8FEC6E84929EF2883BC079E384B7BE2E3FF9`.
 
 Atualização real 1.0.2 → 1.0.3: o updater encontrou a 1.0.3, baixou o instalador exato de 122.869.985 bytes, instalou ao fechar e reabriu a 1.0.3 respondendo `/health`. Os 6 perfis, o idioma `pt_br`, os 4 backups, `autoUpdate` e o atalho da área de trabalho foram preservados; a instalação antiga continuou sem token. Um token criado na 1.0.3 sobreviveu a um reinício e foi removido depois; apenas o campo `savedAt` do `profiles.json` foi atualizado.
+
+Artefatos da 1.0.4:
+
+- `Orbe-Studio-1.0.4-win-x64.zip`: 161.486.074 bytes, SHA-256 `562C93CF116372B260188DF6A80A00DBF544775C19330E1807931D5301085B61`.
+- `Orbe-Studio-Setup-1.0.4-win-x64.exe`: 122.870.088 bytes, SHA-256 `D292AD9E67C5C4ADDD7C75BC3EB4F20AED5A9681D02A36E6D5DDA9186087CD67`.
+- `latest.yml`: 367 bytes, SHA-256 `94A51ACE505964633CE03D53A5F405BC3BA5E8897122F6CEBF89CFDFBB5294A1`; o SHA-512 confere com o instalador.
+- `Orbe-Studio-Setup-1.0.4-win-x64.exe.blockmap`: 129.922 bytes, SHA-256 `69DB62F28775429B0113C640316B2D3AA65F053645C2F7658D9B7F72E150397F`.
 
 ## Limitações conhecidas
 

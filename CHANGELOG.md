@@ -1,5 +1,12 @@
 # Changelog
 
+## Orbe Studio 1.0.4 — 2026-12-05
+
+- Fixed the Orbe Tools catalog note above the pack cards: **“Baixa um JSON…”** became **“Baixe um JSON…”** in Portuguese, with the English, Spanish and Russian translations aligned (“Download…”, “Descarga…”, “Скачайте…”). No schema, backend, addon or gameplay changes.
+- Validation: 226/226 automated tests, `npm audit --audit-level=high` with 0 findings, and a focused packaged portable smoke passed 10/10 (health version 1.0.4, corrected text present in all four languages, old text absent, fresh token, 401 without token, clean exit code 0 and released port).
+- Release assets: `Orbe-Studio-1.0.4-win-x64.zip` (161,486,074 bytes, SHA-256 `562C93CF116372B260188DF6A80A00DBF544775C19330E1807931D5301085B61`), `Orbe-Studio-Setup-1.0.4-win-x64.exe` (122,870,088 bytes, SHA-256 `D292AD9E67C5C4ADDD7C75BC3EB4F20AED5A9681D02A36E6D5DDA9186087CD67`), `latest.yml` (367 bytes, SHA-256 `94A51ACE505964633CE03D53A5F405BC3BA5E8897122F6CEBF89CFDFBB5294A1`) and `Orbe-Studio-Setup-1.0.4-win-x64.exe.blockmap` (129,922 bytes, SHA-256 `69DB62F28775429B0113C640316B2D3AA65F053645C2F7658D9B7F72E150397F`). The installer is **unsigned** until SignPath approves the account.
+- The addon remains **2.2.3**; the JAR is unchanged and not reuploaded. The 1.0.3 release and its assets are preserved.
+
 ## Orbe Studio 1.0.3 — 2026-12-05
 
 - Added a re-runnable first-run setup wizard: age gate, welcome, backend choice, local voice test, addon check, summary and help. It opens on first run and can be reopened from Settings without changing any stored schema.
