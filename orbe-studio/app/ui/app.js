@@ -3802,7 +3802,24 @@ function communitySubmissionText(submission) {
   ].join("\n");
 }
 
+const COMMUNITY_WARNING_LABELS = Object.freeze({
+  email: "e-mail",
+  windowsPath: "caminho do Windows",
+  apiKey: "chave de API",
+  privateKey: "chave privada",
+  token: "token",
+  secret: "segredo",
+  webhook: "webhook"
+});
+
+function communityWarningsText(warnings) {
+  return (warnings ?? [])
+    .map((code) => t(COMMUNITY_WARNING_LABELS[code] ?? code))
+    .join(", ");
+}
+
 function communitySubmissionCardHtml(submission) {
+  const warnings = submission.warnings ?? [];
   return `
     <article class="community-submission">
       <div class="community-submission-icon">${icon.box}</div>
@@ -3815,6 +3832,12 @@ function communitySubmissionCardHtml(submission) {
         <span class="community-submission-meta">${esc(t("por {author}", { author: submission.pack.author }))} · ${esc(packLanguageLabel(submission.pack.language))} · ${esc(formatDateTime(submission.createdAt))}</span>
         <p class="community-submission-notes">${esc(submission.notes)}</p>
         <div class="pack-counts">${packCountsHtml(submission.pack.counts)}</div>
+        ${warnings.length
+          ? `<div class="community-submission-warning">
+              <strong>${t("Possível dado sensível no envio")}</strong>
+              <span>${esc(t("Revise o pacote e as notas antes de abrir a issue: {kinds}. O envio continua válido.", { kinds: communityWarningsText(warnings) }))}</span>
+            </div>`
+          : ""}
       </div>
       <div class="community-submission-actions">
         <button class="btn ghost small" data-action="community-download" data-kind="pack" data-submission="${esc(submission.id)}">${icon.download} ${t("Baixar .orbe")}</button>
@@ -3950,7 +3973,7 @@ async function submitCommunity(form) {
   }
 
   try {
-    await api("/api/community/submissions", {
+    const created = await api("/api/community/submissions", {
       method: "POST",
       body: {
         packId,
@@ -3966,7 +3989,10 @@ async function submitCommunity(form) {
     await reloadCommunity();
     state.communityNotes = "";
     render();
-    toast(t("Envio preparado. Baixe o .orbe e abra a issue para enviar à curadoria."));
+    const warnings = created?.submission?.warnings ?? [];
+    toast(warnings.length
+      ? t("Envio preparado com avisos. Revise os possíveis dados sensíveis antes de abrir a issue.")
+      : t("Envio preparado. Baixe o .orbe e abra a issue para enviar à curadoria."));
   } catch (error) {
     toast(error.errors?.[0]?.message || error.message || t("Não consegui preparar o envio."), true);
   }

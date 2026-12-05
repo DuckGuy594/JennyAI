@@ -70,13 +70,65 @@ function packSummary(pack) {
   };
 }
 
+/*
+ * Aviso local, não bloqueante: o envio continua válido, mas a interface e a
+ * curadoria mostram o que pode ser um dado pessoal ou segredo. Os padrões são
+ * conservadores para evitar transformar texto normal em falso positivo.
+ */
+const SENSITIVE_PATTERNS = Object.freeze([
+  { code: "email", pattern: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i },
+  { code: "windowsPath", pattern: /\b[A-Za-z]:\\Users\\[^\\\s]+/i },
+  {
+    code: "apiKey",
+    pattern: /\b(?:sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|gsk_[A-Za-z0-9]{30,}|nvapi-[A-Za-z0-9_-]{20,}|xai-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,})\b/
+  },
+  { code: "privateKey", pattern: /-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----|-----BEGIN PGP PRIVATE KEY BLOCK-----/ },
+  { code: "token", pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{16,}/i },
+  {
+    code: "secret",
+    pattern: /\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[=:]\s*["']?[A-Za-z0-9._~+/=-]{16,}/i
+  },
+  { code: "webhook", pattern: /https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\S+/i }
+]);
+
+function packText(pack) {
+  const values = [
+    pack?.name,
+    pack?.author,
+    pack?.description,
+    pack?.license,
+    ...(pack?.tags ?? [])
+  ];
+  for (const persona of pack?.personas ?? []) {
+    values.push(persona.name, persona.tagline, persona.description, persona.systemPrompt, persona.greeting);
+  }
+  for (const prompt of pack?.prompts ?? []) {
+    values.push(prompt.title, prompt.text, ...(prompt.tags ?? []));
+  }
+  for (const skill of pack?.skills ?? []) {
+    values.push(skill.name, skill.description, skill.instruction, ...(skill.tags ?? []));
+  }
+  for (const preset of pack?.presets ?? []) {
+    values.push(preset.name);
+  }
+  return values.filter((value) => typeof value === "string" && value).join("\n");
+}
+
+export function findSensitiveData(record) {
+  const haystack = `${record.notes ?? ""}\n${packText(record.pack)}`;
+  return SENSITIVE_PATTERNS
+    .filter(({ pattern }) => pattern.test(haystack))
+    .map(({ code }) => code);
+}
+
 export function communitySummary(record) {
   return {
     id: record.id,
     createdAt: record.createdAt,
     noticeVersion: record.noticeVersion,
     notes: record.notes,
-    pack: packSummary(record.pack)
+    pack: packSummary(record.pack),
+    warnings: findSensitiveData(record)
   };
 }
 

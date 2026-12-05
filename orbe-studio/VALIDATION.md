@@ -100,19 +100,20 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 - [ ] Visualizador 3D abre `.bbmodel`, `.glb` e `.gltf` e exporta PNG/WebM.
 - [ ] Interface em pt-BR, en, es e ru sem chaves de tradução faltando.
 
-## Comunidade (não lançado)
+## Comunidade (1.1.0)
 
-Smoke local em 2026-12-05, no código posterior à 1.0.4 e com dados temporários em vez de `%APPDATA%\Orbe Studio`:
+Smoke local em 2026-12-05, com dados temporários em vez de `%APPDATA%\Orbe Studio`:
 
-- [x] `npm test`: 231/231; `npm audit --audit-level=high`: 0; `npm run release:check`: tudo certo para 1.0.4 (a versão ainda não foi alterada).
+- [x] `npm test`: 233/233; `npm audit --audit-level=high`: 0; `npm run release:check`: tudo certo para 1.1.0.
 - [x] `npm run community:check -- submission.json`: aceitou um envio válido; recusou notas curtas e declaração SFW ausente.
-- [x] `npm run community:check -- submission.json luna-v1.0.0.orbe`: confirmou que o `.orbe` anexado é o mesmo pacote do envio; um `.orbe` com versão diferente foi recusado.
-- [x] Interface em servidor local: o pacote `Luna` apareceu no seletor, o aviso **“Os criadores são responsáveis pelo que publicam.”** e as três declarações foram exibidos; um envio de teste foi preparado (HTTP 201).
-- [x] Downloads reais do `.orbe` (743 bytes) e do JSON (1.179 bytes) concluíram com HTTP 200; o texto da issue foi copiado, o link abriu o formulário com o título preenchido, o envio foi excluído (HTTP 200) e o histórico voltou a zero.
-- [x] pt-BR, en, es e ru carregaram a página com o aviso, as declarações e o formulário traduzidos, sem erros de console.
-- [x] Candidato portátil gerado fora de `dist/` e executado com `%APPDATA%` e dados temporários: `/health` respondeu 1.0.4, `/api/community` respondeu schema 1, o aviso e as três declarações apareceram, um envio respondeu HTTP 201, os downloads do `.orbe` e do JSON responderam HTTP 200, a exclusão respondeu HTTP 200 e não houve erro de console. ZIP de 161.505.106 bytes, SHA-256 `363F76C0788327D2D10F5E8F5281DC20B55AAB73E9D2D80AD417A96AC79BB6B9`; não publicado.
+- [x] `npm run community:check -- submission.json luna-v1.0.0.orbe`: confirmou que o `.orbe` anexado é o mesmo pacote do envio; um `.orbe` com versão diferente foi recusado. O script também imprimiu `sensitive-data: email, windowsPath` para um envio de teste, sem bloquear.
+- [x] Interface em servidor local: o pacote `Luna` apareceu no seletor, o aviso **“Os criadores são responsáveis pelo que publicam.”** e as três declarações foram exibidos; um envio de teste foi preparado (HTTP 201) e o cartão mostrou **“Possível dado sensível no envio”** com os tipos `e-mail, caminho do Windows`. Um segundo envio pela UI mostrou o toast **“Envio preparado com avisos...”** e o cartão com `chave de API`.
+- [x] Downloads reais do `.orbe` e do JSON concluíram com HTTP 200; o envio foi excluído (HTTP 200), o histórico voltou a zero e o console ficou limpo.
+- [x] pt-BR, en, es e ru carregaram a página com o aviso de responsabilidade, as declarações e o novo aviso de dados sensível no cartão (`e-mail`/`caminho do Windows`/`chave de API` traduzidos), sem erros de console.
+- [x] Pacote portátil 1.1.0 executado com `GATEWAY_DATA_DIR` temporário: `/health` respondeu 1.1.0, `/api/community` respondeu schema 1, o aviso apareceu no cartão e no toast, os downloads do `.orbe` e do JSON responderam HTTP 200, a exclusão respondeu HTTP 200 e não houve erro de console. ZIP de 161.508.972 bytes, SHA-256 `71F98433D83EEAAFF0477B177DD02FC256542B43BFB4331B422E388FB0108261`.
+- [x] Instalador 1.1.0 instalado em silêncio numa pasta temporária (código 0): o app instalado respondeu `/health` 1.1.0, `/api/community` schema 1, criou um envio com avisos `email, apiKey`, baixou `.orbe`/JSON e excluiu o envio com HTTP 200. A desinstalação silenciosa removeu a pasta de instalação e preservou os dados temporários.
 - [x] Os artefatos publicados da 1.0.4 foram preservados em `work/artifacts/orbe-studio-1.0.4-published/` antes do build; ZIP e instalador mantiveram os hashes publicados.
-- [ ] Pendente: curadoria real de um envio e smoke no instalador NSIS. Nada foi publicado.
+- [ ] Pendente: atualização real 1.0.4 → 1.1.0 pelo updater e curadoria real de um envio. Nada foi enviado ao PH.
 
 ## Registro
 
@@ -121,6 +122,7 @@ Smoke local em 2026-12-05, no código posterior à 1.0.4 e com dados temporário
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
 | 1.0.3 | 2026-12-05 | 11 x64 | ok | 1.0.2 → 1.0.3 ok | ok (15/15 no pacote) | ok (15/15 no pacote) | pendente | 226/226 testes; instalado e portátil 15/15; auto-update real preservou 6 perfis, pt_br, 4 backups e autoUpdate; bandeja e saída limpa (código 0) |
 | 1.0.4 | 2026-12-05 | 11 x64 | ok | 1.0.3 → 1.0.4 ok | ok (10/10 focado) | ok (10/10 focado) | pendente | 226/226 testes; correção do aviso do catálogo em 4 idiomas; auto-update real preservou 6 perfis, pt_br, 4 backups, autoUpdate, segredo, atalho e estado sem token; 17/17 checagens |
+| 1.1.0 | 2026-12-05 | 11 x64 | ok (silenciosa em pasta temporária) | pendente (1.0.4 → 1.1.0) | ok (comunidade) | ok (comunidade) | pendente | 233/233 testes; aba Comunidade com aviso local de dados sensíveis em 4 idiomas; portátil e instalador responderam 1.1.0, schema 1, downloads e exclusão HTTP 200; desinstalação preservou os dados temporários; publicado sem assinatura |
 
 Artefatos da 1.0.3:
 
@@ -140,9 +142,20 @@ Artefatos da 1.0.4:
 
 Atualização real 1.0.3 → 1.0.4: o updater encontrou a 1.0.4, baixou a atualização diferencial (1.752.722 bytes), instalou pelo mesmo IPC do botão e reabriu a 1.0.4 respondendo `/health`. A verificação pós-update passou 17/17: o texto “Baixe um JSON…” aparece na UI e o antigo não; os 6 perfis, `pt_br`, `autoUpdate`, os 4 backups (nomes e hashes), `secrets.json`, o atalho da área de trabalho e o estado sem token foram preservados; apenas `savedAt` do `profiles.json` mudou. O `updater-state.json` passou a reportar `currentVersion` 1.0.4.
 
+Artefatos da 1.1.0:
+
+- `Orbe-Studio-1.1.0-win-x64.zip`: 161.508.972 bytes, SHA-256 `71F98433D83EEAAFF0477B177DD02FC256542B43BFB4331B422E388FB0108261`.
+- `Orbe-Studio-Setup-1.1.0-win-x64.exe`: 122.883.520 bytes, SHA-256 `9493665680494D3EE78AA423DFBE045678D75D583AAC2CE380D731464F913B6E`; instalação silenciosa em pasta temporária OK, `/health` 1.1.0, Comunidade e downloads OK, desinstalação silenciosa removeu a pasta e preservou os dados temporários.
+- `latest.yml`: 367 bytes, SHA-256 `DD9FDAB208717C686FF794FAA7656C8F4BD29E734A0A806A2054768A5742FB1B`; o SHA-512 confere com o instalador.
+- `Orbe-Studio-Setup-1.1.0-win-x64.exe.blockmap`: 129.966 bytes, SHA-256 `4486CCA21F9B70BEE2207F30C6DA5E0BB2C02774192DF14DE0063A6B2A10DCF0`.
+- `SHA256SUMS.txt` lista os quatro arquivos acima.
+
+Atualização real 1.0.4 → 1.1.0: **pendente**. O instalador 1.1.0 é o mesmo formato e o `latest.yml` foi gerado, mas a atualização real pelo updater deve ser repetida numa instalação existente depois da publicação e conferida contra os dados do usuário.
+
 ## Limitações conhecidas
 
 - A matriz em VMs Windows 10/11 ainda não é executada pelo maintainer neste ambiente; precisa de máquina limpa ou VM.
 - Chaves reais de OpenRouter/Groq/Gemini são fornecidas pelo testador e não entram no CI.
 - A assinatura Authenticode depende da aprovação do SignPath Foundation; até lá o SmartScreen pode avisar.
 - O teste de atualização automática precisa do instalador NSIS publicado, não do ZIP portátil.
+- A atualização real 1.0.4 → 1.1.0 ainda não foi executada neste ciclo; o `latest.yml` e o `.blockmap` estão prontos e o fluxo deve ser conferido após a publicação.

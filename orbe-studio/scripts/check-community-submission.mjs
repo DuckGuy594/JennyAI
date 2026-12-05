@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { COMMUNITY_FORMAT, COMMUNITY_NOTICE_VERSION, COMMUNITY_SCHEMA_VERSION, validateCommunitySubmission } from "../src/community.js";
+import { COMMUNITY_FORMAT, COMMUNITY_NOTICE_VERSION, COMMUNITY_SCHEMA_VERSION, findSensitiveData, validateCommunitySubmission } from "../src/community.js";
 import { validatePack } from "../src/packs.js";
 
 function usage() {
@@ -89,6 +89,12 @@ console.log(`kind: ${pack.kind}`);
 console.log(`tags: ${pack.tags.length ? pack.tags.join(", ") : "(none)"}`);
 console.log(`content: ${contentSummary(pack) || "(none)"}`);
 console.log(`notes: ${normalized.notes.length} characters`);
+
+const sensitive = findSensitiveData(normalized);
+if (sensitive.length) {
+  console.log(`sensitive-data: ${sensitive.join(", ")}`);
+  console.log("note: possible personal data or secrets; review manually before curation (non-blocking).");
+}
 
 if (result.warnings.length) {
   console.log("\nwarnings:");

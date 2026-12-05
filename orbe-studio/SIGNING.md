@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-A 1.0.0, a 1.0.1, a 1.0.2, a 1.0.3 e a 1.0.4 são distribuídas **sem assinatura Authenticode**.
+A 1.0.0, a 1.0.1, a 1.0.2, a 1.0.3, a 1.0.4 e a 1.1.0 são distribuídas **sem assinatura Authenticode**.
 O Windows SmartScreen pode mostrar "Windows protegeu o seu PC". O SHA-256
 publicado na release continua sendo a forma de conferir o arquivo.
 
@@ -51,7 +51,7 @@ aberto. Ele assina **no CI**, não no computador local, e exige:
      `SIGNPATH_SIGNING_POLICY_SLUG` (padrão `release-signing`) e
      `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` (padrão `nsis-installer`).
 6. Em **Actions > orbe-studio-sign > Run workflow**, informar a tag da release
-   (por exemplo `orbe-studio-v1.0.4`) e executar.
+   (por exemplo `orbe-studio-v1.1.0`) e executar.
 7. Aprovar o pedido no painel do SignPath quando ele aparecer. O job fica
    aguardando (`wait-for-completion: true`).
 8. Baixar o artifact `orbe-studio-signed-<versão>`, conferir a assinatura e os
@@ -64,7 +64,7 @@ portátil e o JAR do addon.
 ## Verificação
 
 ```powershell
-Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.4-win-x64.exe" |
+Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.1.0-win-x64.exe" |
   Format-List Status, StatusMessage, SignerCertificate
 ```
 
@@ -80,7 +80,7 @@ $env:CSC_LINK = "C:\caminho\certificado.pfx"
 $env:CSC_KEY_PASSWORD = "senha"
 npm run signing:check
 npm run build:installer
-Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.0.4-win-x64.exe"
+Get-AuthenticodeSignature "dist\installer\Orbe-Studio-Setup-1.1.0-win-x64.exe"
 ```
 
 O `electron-builder` assina o executável do app e o instalador NSIS. Um

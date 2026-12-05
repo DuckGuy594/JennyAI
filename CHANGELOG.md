@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased
+## Orbe Studio 1.1.0 — 2026-12-05
 
 - Added the free **Comunidade** page: choose an installed `.orbe` pack, add notes for curation, review the pack metadata and confirm three required declarations (ownership/permission, creator responsibility and SFW/no personal data).
 - Added a prominent notice that **creators are responsible for what they publish**, plus guidance to keep submissions free of personal data, API keys, conversations, logs and local paths.
+- Added a local, non-blocking sensitive-data warning to prepared submissions and to `npm run community:check`: email addresses, Windows user paths, API keys, private keys, tokens/secrets and Discord webhooks are listed for review, but the submission is still accepted.
 - Added local prepared-submission history under `%APPDATA%\Orbe Studio\data\community\submissions` with `.orbe` and `orbe-community-submission` JSON downloads, copyable issue text, a prefilled public GitHub issue and deletion. Nothing is uploaded or installed automatically; there is no account, checkout or payment.
 - Added the public issue form `.github/ISSUE_TEMPLATE/orbe-tools-submission.yml` (label `community-submission`) and `npm run community:check` for curators to validate a submission, its declarations and an optional attached `.orbe` copy.
 - Added the `orbe-community-submission` schema 1 documentation. `profiles.json` v1, `orbe-backup` schema 1 and `.orbe` schemas 1/2 are unchanged, and community submissions are not added to the frozen backup schema.
 - Added four-language UI strings and automated coverage for validation, the local store and the `/api/community` endpoints.
+- Validation: 233/233 automated tests, `npm audit --audit-level=high` with 0 findings and `npm run release:check` clean for 1.1.0. The packaged portable smoke on isolated data confirmed `/health` 1.1.0, `/api/community` schema 1, the sensitive-data warning in the submission card and in the toast, `.orbe`/JSON downloads HTTP 200, deletion HTTP 200 and no console errors; the warning was checked in pt-BR, English, Spanish and Russian. The NSIS installer installed silently into a temporary folder, answered `/health` 1.1.0 and repeated the community flow; the silent uninstall removed the install folder and preserved the temporary data. The real GitHub auto-update from 1.0.4 remains a manual post-release check.
+- Release assets: `Orbe-Studio-1.1.0-win-x64.zip` (161,508,972 bytes, SHA-256 `71F98433D83EEAAFF0477B177DD02FC256542B43BFB4331B422E388FB0108261`), `Orbe-Studio-Setup-1.1.0-win-x64.exe` (122,883,520 bytes, SHA-256 `9493665680494D3EE78AA423DFBE045678D75D583AAC2CE380D731464F913B6E`), `latest.yml` (367 bytes, SHA-256 `DD9FDAB208717C686FF794FAA7656C8F4BD29E734A0A806A2054768A5742FB1B`) and `Orbe-Studio-Setup-1.1.0-win-x64.exe.blockmap` (129,966 bytes, SHA-256 `4486CCA21F9B70BEE2207F30C6DA5E0BB2C02774192DF14DE0063A6B2A10DCF0`). `SHA256SUMS.txt` lists the four app assets. The installer is **unsigned** until SignPath approves the account.
+- The addon remains **2.2.3**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 1.0.4 release and its assets are preserved.
 
 ## Orbe Studio 1.0.4 — 2026-12-05
 

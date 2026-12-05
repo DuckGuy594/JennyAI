@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { COMMUNITY_FORMAT, COMMUNITY_NOTICE_VERSION, CommunityStore, validateCommunitySubmission } from "../src/community.js";
+import { COMMUNITY_FORMAT, COMMUNITY_NOTICE_VERSION, CommunityStore, communitySummary, findSensitiveData, validateCommunitySubmission } from "../src/community.js";
 import { createGateway } from "../src/server.js";
 
 const silentLog = { info() {}, warn() {}, error() {}, log() {} };
@@ -131,6 +131,37 @@ test("envio recusa declarações ausentes, notas curtas e schema futuro", () => 
   const future = validateCommunitySubmission(submissionRecord({ schemaVersion: 2 }));
   assert.equal(future.ok, false);
   assert.ok(future.errors.some((error) => /versão mais nova/.test(error.message)));
+});
+
+test("resumo avisa sobre possíveis dados sensíveis sem bloquear o envio", () => {
+  const clean = validateCommunitySubmission(submissionRecord());
+  assert.equal(clean.ok, true);
+  assert.deepEqual(findSensitiveData(clean.submission), []);
+
+  const windowsPath = ["C:", "Users", "example", "Orbe"].join("\\");
+  const fakeKey = ["sk", "abcdefghijklmnopqrstuvwx1234"].join("-");
+  const risky = validateCommunitySubmission(submissionRecord({
+    notes: `Contato: luna@example.com e teste com a chave ${fakeKey}.`,
+    pack: minimalPack({
+      description: `Configuração em ${windowsPath} com webhook https://discord.com/api/webhooks/123/abc.`
+    })
+  }));
+  assert.equal(risky.ok, true);
+  assert.deepEqual(findSensitiveData(risky.submission), ["email", "windowsPath", "apiKey", "webhook"]);
+
+  const summary = communitySummary(risky.submission);
+  assert.deepEqual(summary.warnings, ["email", "windowsPath", "apiKey", "webhook"]);
+  assert.equal("personas" in summary.pack, false);
+
+  const otherSecrets = findSensitiveData({
+    notes: [
+      "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+      "Authorization: Bearer abcdefghijklmnopqrstuvwx123456",
+      "client_secret = abcdefghijklmnopqrstuvwx123456"
+    ].join("\n"),
+    pack: minimalPack()
+  });
+  assert.deepEqual(otherSecrets, ["privateKey", "token", "secret"]);
 });
 
 test("histórico local cria, lista, exporta e remove envios", (t) => {
@@ -278,4 +309,31 @@ test("API da comunidade prepara, lista, exporta e exclui envios", async (t) => {
   });
   assert.equal(removed.status, 200);
   assert.deepEqual((await (await apiFetch(baseUrl, "/api/community")).json()).submissions, []);
+});
+
+test("API da comunidade expõe avisos locais sem recusar o envio", async (t) => {
+  const { baseUrl } = await startGateway(t);
+
+  const createdPack = await apiFetch(baseUrl, "/api/packs", {
+    method: "POST",
+    body: JSON.stringify(minimalPack())
+  });
+  assert.equal(createdPack.status, 201);
+
+  const windowsPath = ["C:", "Users", "example", "Orbe"].join("\\");
+  const created = await apiFetch(baseUrl, "/api/community/submissions", {
+    method: "POST",
+    body: JSON.stringify({
+      packId: "luna",
+      notes: `Dúvidas com luna@example.com; revise o caminho ${windowsPath} antes da curadoria.`,
+      noticeVersion: COMMUNITY_NOTICE_VERSION,
+      declarations: { ownership: true, responsibility: true, sfw: true }
+    })
+  });
+  assert.equal(created.status, 201);
+  const createdData = await created.json();
+  assert.deepEqual(createdData.submission.warnings, ["email", "windowsPath"]);
+
+  const listed = await (await apiFetch(baseUrl, "/api/community")).json();
+  assert.deepEqual(listed.submissions[0].warnings, ["email", "windowsPath"]);
 });

@@ -87,6 +87,9 @@ Ficam em `%APPDATA%\Orbe Studio\data\community\submissions\sub_<id>.json`.
 - Um `schemaVersion` maior que 1 é recusado com mensagem para atualizar o app.
 - O `.orbe` oferecido para download é o pacote original, sem wrapper; o JSON de
   envio é o arquivo descrito acima.
+- O aviso local de dados sensíveis não é gravado no arquivo nem altera o
+  schema: ele é calculado em memória para a interface e para o
+  `npm run community:check`. O envio continua válido mesmo com avisos.
 
 ## Outros JSON versionados
 

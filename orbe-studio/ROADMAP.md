@@ -288,6 +288,15 @@ O Orbe Tools ainda não recebe envio da comunidade. A aplicação de pacotes aos
 - **Bandeja e inicialização:** ícone na bandeja com abrir/ocultar/sair; **Fechar para a bandeja** desligado por padrão; **Iniciar com o Windows** só no app empacotado, com `--hidden`. Preferências em `app-preferences.json` no userData do Electron, sem tocar em `profiles.json`.
 - **Validação:** 226/226 testes, `npm audit --audit-level=high` com 0 achados, smoke do pacote portátil confirmando a versão 1.0.4 e o texto "Baixe um JSON..." na UI, e smoke do Electron com saída limpa (código 0). A atualização real 1.0.3 → 1.0.4 passou 17/17 checagens e preservou 6 perfis, `pt_br`, `autoUpdate`, 4 backups, `secrets.json`, atalho e estado sem token; somente `savedAt` mudou. A 1.0.3 já havia passado pelo smoke 15/15 e pela atualização real 1.0.2 → 1.0.3. O tamanho e o SHA-256 dos arquivos publicados estão no `CHANGELOG.md` da release.
 
+## O que existe na 1.1.0 (publicada)
+
+- **Comunidade:** aba para escolher um pacote `.orbe` instalado, escrever notas de 20 a 1200 caracteres e confirmar três declarações obrigatórias (autoria/permissão, responsabilidade e SFW sem dados pessoais, chaves ou conversas), com o aviso **“Os criadores são responsáveis pelo que publicam.”**
+- **Aviso local de dados sensíveis:** o cartão do envio e um toast listam e-mail, caminho de usuário do Windows, chave de API, chave privada, token/segredo e webhook do Discord encontrados nas notas ou no pacote. O aviso não bloqueia o envio; o criador decide o que publicar.
+- **Fluxo local:** envios em `%APPDATA%\Orbe Studio\data\community\submissions` (limite de 40), downloads do `.orbe` e do JSON `orbe-community-submission` schema 1, texto copiável, issue pública pré-preenchida e exclusão. Nada é enviado ou instalado automaticamente; não há conta, checkout ou pagamento.
+- **Curadoria:** formulário público `.github/ISSUE_TEMPLATE/orbe-tools-submission.yml` com o label `community-submission`; `npm run community:check` valida o envio, as declarações e um `.orbe` anexado opcional, e imprime os avisos de dados sensíveis.
+- **Formatos:** `orbe-community-submission` schema 1 e aviso versão 1. `profiles.json` v1, `orbe-backup` schema 1 e `.orbe` schemas 1/2 continuam congelados; os envios da comunidade ficam fora do backup.
+- **Validação:** 233/233 testes, `npm audit --audit-level=high` com 0 achados e `release:check` limpo. O pacote portátil em dados isolados respondeu `/health` 1.1.0 e `/api/community` schema 1; o aviso apareceu no cartão e no toast, os downloads `.orbe`/JSON e a exclusão responderam HTTP 200, sem erros de console; o aviso foi conferido em pt-BR, inglês, espanhol e russo. O instalador NSIS instalou em silêncio numa pasta temporária, respondeu `/health` 1.1.0 e repetiu o fluxo; a desinstalação removeu a pasta e preservou os dados temporários. `Orbe-Studio-1.1.0-win-x64.zip` tem 161.508.972 bytes e SHA-256 `71F98433D83EEAAFF0477B177DD02FC256542B43BFB4331B422E388FB0108261`; o instalador tem 122.883.520 bytes e SHA-256 `9493665680494D3EE78AA423DFBE045678D75D583AAC2CE380D731464F913B6E`. O `latest.yml` (SHA-256 `DD9FDAB208717C686FF794FAA7656C8F4BD29E734A0A806A2054768A5742FB1B`) e o `.blockmap` (SHA-256 `4486CCA21F9B70BEE2207F30C6DA5E0BB2C02774192DF14DE0063A6B2A10DCF0`) acompanham a release. A atualização real 1.0.4 → 1.1.0 fica pendente de verificação pós-release.
+
 ## Arquitetura atual
 
 ```text
@@ -372,6 +381,7 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] CI do app com auditoria, testes, `release:check` e build portátil; Dependabot e matriz de validação em `VALIDATION.md`.
 - [x] Publicar a 1.0.3 com token/Host-Origin, CI, bandeja e assistente reexecutável; a 1.0.2 permanece preservada no histórico de releases.
 - [x] Publicar a 1.0.4 com a correção de concordância do aviso do catálogo Orbe Tools, sem mudanças de schema, backend ou addon.
+- [x] Publicar a 1.1.0 com a aba Comunidade e o aviso local de dados sensíveis, mantendo os formatos congelados.
 
 ### M3 — TTS local (PT-BR) (0.11.0) — concluído
 
@@ -426,7 +436,7 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] **1.0.3:** assistente de primeira execução reexecutável, token local do gateway com comparação em tempo constante e `Authorization: Bearer`, validação de Host/Origin, CSP/COOP/CORP, CI do app com Dependabot, bandeja do Windows com inicialização opcional e 226 testes automatizados.
 - [x] **1.0.4:** correção do aviso do catálogo Orbe Tools ("Baixe um JSON...") em português, inglês, espanhol e russo; sem mudanças de formato, backend, addon ou gameplay.
 - [ ] **Assinatura real:** o código do app já está público em `orbe-studio/` e o workflow `.github/workflows/orbe-studio-sign.yml` está pronto. Falta a aprovação da conta/organização no SignPath Foundation e a configuração dos secrets; até lá o instalador continua sem assinatura.
-- [x] **Envios da comunidade (próxima versão):** aba Comunidade com pacote instalado, notas, três declarações obrigatórias, aviso de responsabilidade do criador, histórico local em `data/community/submissions`, downloads `.orbe`/JSON, issue pública pré-preenchida, formulário de curadoria e `npm run community:check`. Sem contas, pagamentos ou upload automático.
+- [x] **Envios da comunidade (1.1.0):** aba Comunidade com pacote instalado, notas, três declarações obrigatórias, aviso de responsabilidade do criador, aviso local não bloqueante de dados sensíveis, histórico local em `data/community/submissions`, downloads `.orbe`/JSON, issue pública pré-preenchida, formulário de curadoria e `npm run community:check`. Sem contas, pagamentos ou upload automático.
 - [ ] Contas, avaliações, conteúdo adulto separado e marketplace pago somente depois de base legal, moderação e idade verificada.
 
 ## Perguntas em aberto

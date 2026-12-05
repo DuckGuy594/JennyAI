@@ -95,6 +95,23 @@ instalar, o pacote entra na biblioteca do Criador. O catálogo inclui personas
 (Luna, Mira, Nova) e o pacote de estilo "Ateliê de Estilo", com cinco skills
 de tom e ritmo.
 
+Comunidade (1.1.0)
+------------------
+Na aba "Comunidade" você escolhe um pacote .orbe instalado, escreve notas para
+a curadoria e confirma três declarações obrigatórias: autoria ou permissão,
+responsabilidade pelo que publica e conteúdo SFW sem dados pessoais, chaves ou
+conversas. O aviso "Os criadores são responsáveis pelo que publicam." fica
+sempre visível.
+
+O envio fica somente neste PC, em:
+%APPDATA%\\Orbe Studio\\data\\community\\submissions
+Você baixa o .orbe e o JSON, copia o texto e abre uma issue pública no GitHub.
+Nada é enviado, instalado ou publicado automaticamente; não há conta, checkout
+ou pagamento. O app avisa, sem bloquear, quando encontra possíveis e-mails,
+caminhos do Windows, chaves de API, chaves privadas, tokens/segredos ou
+webhooks. O aviso é uma ajuda de revisão: remova dados sensíveis antes de
+publicar. A inclusão no catálogo depende de curadoria manual.
+
 Biblioteca de modelos
 ---------------------
 A página "Biblioteca" reúne 10 modelos SFW que rodam pelo Ollama e quatro

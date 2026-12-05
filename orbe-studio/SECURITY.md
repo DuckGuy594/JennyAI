@@ -44,19 +44,33 @@ quando o relato for triado.
 - Chaves de provedores gratuitos (OpenRouter, Groq, Gemini) também são suas:
   o app não inclui chave embutida nem baixa chave de modelo.
 
+## Comunidade
+
+A aba **Comunidade** só grava arquivos locais em
+`%APPDATA%\Orbe Studio\data\community\submissions`. Nada é enviado, instalado
+ou publicado automaticamente; o criador baixa o `.orbe` e o JSON e abre uma
+issue pública no GitHub.
+
+O app mostra um aviso local e **não bloqueante** quando encontra padrões de
+e-mail, caminho de usuário do Windows, chave de API, chave privada,
+token/segredo ou webhook do Discord nas notas ou no pacote. O aviso é uma ajuda
+de revisão, não uma garantia: o criador continua responsável por remover dados
+sensíveis antes de publicar. `npm run community:check` repete a checagem para a
+curadoria.
+
 ## Dependências de build
 
 A 1.0.1 publicada foi gerada antes do ajuste e o `npm audit` dela reporta 12
 alertas (11 moderados e 1 alto) que vêm de ferramentas de **build**, não do
 aplicativo empacotado. A 1.0.2 corrigiu isso com `overrides` no `package.json`,
-e a 1.0.4 mantém a mesma árvore:
+e a 1.1.0 mantém a mesma árvore:
 
 - `tar` 8.1.3 (corrige o alerta alto);
 - `@electron/asar` 4.3.4 e `@electron/universal` 3.0.6;
 - `glob` 14.0.7, `minimatch` 11.0.10 e `rimraf` 6.1.4.
 
 Com esses overrides, `npm audit` e `npm audit --omit=dev` reportam
-**0 vulnerabilidades**. A árvore atual foi validada com 226/226 testes e o
+**0 vulnerabilidades**. A árvore atual foi validada com 233/233 testes e o
 workflow `.github/workflows/orbe-studio-ci.yml` repete auditoria, testes,
 `release:check` e build portátil em `windows-latest`. O app instalado não é
 afetado pelas ferramentas de build porque elas não são copiadas para o
@@ -69,7 +83,7 @@ e pode quebrar o empacotamento.
 
 ## Assinatura
 
-A 1.0.0, a 1.0.1, a 1.0.2, a 1.0.3 e a 1.0.4 são distribuídas sem assinatura Authenticode. O
+A 1.0.0, a 1.0.1, a 1.0.2, a 1.0.3, a 1.0.4 e a 1.1.0 são distribuídas sem assinatura Authenticode. O
 código do app está público em `orbe-studio/` e o workflow de assinatura está
 descrito em `SIGNING.md`; a assinatura passa a valer quando o SignPath
 Foundation aprovar a conta e a política. Confira o SHA-256 publicado na

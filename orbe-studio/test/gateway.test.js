@@ -3954,7 +3954,7 @@ test("teste de conexão confirma o modo de teste e o cliente", async (t) => {
 test("verificação de atualização lê a versão do release", async (t) => {
   const release = {
     tag_name: "v2.3.0",
-    name: "Jenny AI 2.3.0 com Orbe Studio 1.1.0",
+    name: "Jenny AI 2.3.0 com Orbe Studio 1.1.1",
     html_url: "https://example.test/release",
     body: "Notas da versão.",
     published_at: "2026-01-01T00:00:00Z"
@@ -3966,7 +3966,7 @@ test("verificação de atualização lê a versão do release", async (t) => {
   const payload = await (await apiFetch(baseUrl, "/api/update-check")).json();
   assert.equal(payload.ok, true);
   assert.equal(payload.currentVersion, GATEWAY_VERSION);
-  assert.equal(payload.latest.appVersion, "1.1.0");
+  assert.equal(payload.latest.appVersion, "1.1.1");
   assert.equal(payload.latest.tag, "v2.3.0");
   assert.equal(payload.updateAvailable, true);
 });

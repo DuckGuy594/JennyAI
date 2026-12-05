@@ -6053,6 +6053,28 @@ kbd {
   white-space: pre-line;
 }
 
+.community-submission-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.07);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.community-submission-warning strong {
+  color: #F59E0B;
+  font-size: 10.5px;
+}
+
+.community-submission-warning span {
+  color: var(--muted);
+}
+
 .community-submission-actions {
   display: flex;
   align-items: center;
@@ -6122,6 +6144,10 @@ kbd {
 [data-theme="light"] .community-pack-preview,
 [data-theme="light"] .community-submission {
   background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="light"] .community-submission-warning {
+  background: rgba(245, 158, 11, 0.09);
 }
 
 [data-theme="light"] .community-responsibility strong {
