@@ -779,7 +779,7 @@ export default {
     "Baixar catálogo": "Скачать каталог",
     "Catálogo baixado.": "Каталог скачан.",
     "Não consegui baixar o catálogo.": "Не удалось скачать каталог.",
-    "Baixa um JSON com o catálogo e os metadados dos pacotes instalados. Não inclui conversas nem chaves.": "Скачивает JSON с каталогом и метаданными установленных пакетов. Переписка и ключи не включаются.",
+    "Baixe um JSON com o catálogo e os metadados dos pacotes instalados. Não inclui conversas nem chaves.": "Скачайте JSON с каталогом и метаданными установленных пакетов. Переписка и ключи не включаются.",
     "Aviso 18+": "Уведомление 18+",
     "Posicionamento e termos de uso.": "Позиционирование и условия использования.",
     "Aceito": "Принято",

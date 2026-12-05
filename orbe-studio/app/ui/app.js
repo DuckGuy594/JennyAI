@@ -3579,7 +3579,7 @@ function renderTools() {
         <span class="stat-note">${t("personas, prompts, skills e presets")}</span>
       </div>
     </div>
-    <p class="card-note">${t("Baixa um JSON com o catálogo e os metadados dos pacotes instalados. Não inclui conversas nem chaves.")}</p>
+    <p class="card-note">${t("Baixe um JSON com o catálogo e os metadados dos pacotes instalados. Não inclui conversas nem chaves.")}</p>
     ${state.toolsError
       ? `<div class="hint-box warn"><strong>${t("Não consegui carregar o catálogo.")}</strong></div>`
       : ""}
