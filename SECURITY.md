@@ -25,7 +25,7 @@ Please include:
 
 - Dependabot alerts and security updates are enabled.
 - CodeQL default setup scans GitHub Actions, JavaScript/TypeScript and Java/Kotlin on pushes and pull requests to `main`, plus a weekly schedule.
-- `main` blocks force pushes and deletion. The `build` and `test-and-build` checks run on every push and pull request.
+- `main` blocks force pushes and deletion. The `build` check runs on every push and pull request; `orbe-studio-ci` runs when app files change.
 - Release tags are protected against deletion and force updates.
 - Workflows may use GitHub-owned actions plus the SHA-pinned `gradle/actions` and SignPath actions. Every action is pinned by commit SHA.
 - The SignPath workflow runs in the `signpath` environment with a required reviewer.
