@@ -714,6 +714,49 @@ function clientInfo() {
   };
 }
 
+function gatewayTokenInfo() {
+  const gateway = state.status?.gateway ?? {};
+  const token = String(gateway.token ?? "");
+  return {
+    token,
+    configured: Boolean(gateway.tokenConfigured ?? token),
+    managed: Boolean(gateway.tokenManaged),
+    source: String(gateway.tokenSource ?? (token ? "config" : "none"))
+  };
+}
+
+function gatewayTokenPath() {
+  const directory = String(state.status?.dataDir ?? "data").replace(/[\\/]+$/, "");
+  return `${directory}/gateway-token.txt`;
+}
+
+function gatewayTokenBox() {
+  const info = gatewayTokenInfo();
+  if (!info.configured) {
+    return `
+      <div class="token-box">
+        <div class="token-head">
+          <strong>${t("Token do gateway desativado")}</strong>
+          <span class="badge warn">${t("Sem token")}</span>
+        </div>
+        <p class="card-note">${t("Instalações novas criam um token automaticamente. Você pode ativar um token em Configurações para proteger o gateway de outros processos locais.")}</p>
+      </div>`;
+  }
+  return `
+    <div class="token-box">
+      <div class="token-head">
+        <strong>${t("Token do gateway")}</strong>
+        <span class="badge success">${t("Token ativo")}</span>
+      </div>
+      <div class="base-url">
+        <code>${esc(info.token)}</code>
+        <button class="icon-btn" data-action="copy" data-copy="${esc(info.token)}" title="${t("Copiar token")}" aria-label="${t("Copiar token")}">${icon.copy}</button>
+      </div>
+      <p class="card-note">${t("Cole este valor em gameKey no config/jennyai.json. Trate como uma senha: quem tiver o token pode falar com o gateway.")}</p>
+      <p class="card-note">${t("O token também protege contra sites maliciosos que tentem falar com o gateway pelo navegador.")}</p>
+    </div>`;
+}
+
 function dashboardChecks() {
   const gateway = state.status?.gateway;
   const provider = state.status?.provider;
@@ -1479,6 +1522,7 @@ function renderDashboard() {
   const providerReady = Boolean(provider?.online);
   const providerName = modeLabel();
   const client = clientInfo();
+  const tokenInfo = gatewayTokenInfo();
   const defaultModel = isCloud
     ? (provider?.model || t("Não definido"))
     : (modelDefault() || t("Não definido"));
@@ -1562,6 +1606,7 @@ function renderDashboard() {
         <code id="base-url-value">${esc(baseUrl())}</code>
         <button class="icon-btn" data-action="copy" data-copy="${esc(baseUrl())}" title="${t("Copiar endereço")}" aria-label="${t("Copiar endereço")}">${icon.copy}</button>
       </div>
+      ${gatewayTokenBox()}
       <div class="addon-status ${client.connected ? "online" : ""}" id="addon-status">
         <span class="dot ${client.connected ? "ok" : "dot-idle"}"></span>
         <div class="addon-status-copy">
@@ -1571,7 +1616,9 @@ function renderDashboard() {
       </div>
       <ol class="steps">
         <li>${t("Abra <code>config/jennyai.json</code> na pasta do JennyAI.")}</li>
-        <li>${t("Defina <code>baseUrl</code> com o endereço acima e deixe <code>gameKey</code> vazio.")}</li>
+        <li>${tokenInfo.configured
+          ? t("Defina <code>baseUrl</code> com o endereço acima e cole o token em <code>gameKey</code>.")
+          : t("Defina <code>baseUrl</code> com o endereço acima e deixe <code>gameKey</code> vazio.")}</li>
         <li>${t("Deixe <code>voiceId</code> como <code>orbe</code> para ouvir as falas com a voz local; desde o addon 2.2.3, vazio também usa <code>orbe</code>. Use <code>enableVoice: false</code> para desligar.")}</li>
         <li>${t("Entre no mundo e converse com qualquer personagem.")}</li>
       </ol>
@@ -4037,6 +4084,7 @@ function wizardVoiceBody() {
 
 function wizardAddonBody() {
   const client = clientInfo();
+  const tokenInfo = gatewayTokenInfo();
   const rows = [
     wizardStatusRow(
       client.connected ? "success" : "warn",
@@ -4052,9 +4100,12 @@ function wizardAddonBody() {
       <code>${esc(baseUrl())}</code>
       <button class="icon-btn" data-action="copy" data-copy="${esc(baseUrl())}" title="${t("Copiar endereço")}" aria-label="${t("Copiar endereço")}">${icon.copy}</button>
     </div>
+    ${gatewayTokenBox()}
     <ol class="steps">
       <li>${t("Abra <code>config/jennyai.json</code> na pasta do JennyAI.")}</li>
-      <li>${t("Defina <code>baseUrl</code> com o endereço acima e deixe <code>gameKey</code> vazio.")}</li>
+      <li>${tokenInfo.configured
+        ? t("Defina <code>baseUrl</code> com o endereço acima e cole o token em <code>gameKey</code>.")
+        : t("Defina <code>baseUrl</code> com o endereço acima e deixe <code>gameKey</code> vazio.")}</li>
       <li>${t("Deixe <code>voiceId</code> como <code>orbe</code> para ouvir as falas com a voz local; desde o addon 2.2.3, vazio também usa <code>orbe</code>. Use <code>enableVoice: false</code> para desligar.")}</li>
       <li>${t("Entre no mundo e converse com qualquer personagem.")}</li>
     </ol>
@@ -4503,6 +4554,7 @@ function renderSettings() {
   const ttsPrefs = ttsConfig();
   const ttsStatus = ttsStatusInfo();
   const autoBackup = autoBackupInfo();
+  const tokenInfo = gatewayTokenInfo();
 
   const backendCopy = mode === "ollama"
     ? t("Respostas reais do Ollama, sem sair do PC.")
@@ -4795,6 +4847,33 @@ function renderSettings() {
           <button class="btn ghost small" data-action="copy" data-copy="${esc(baseUrl())}">${icon.copy} ${t("Copiar endereço")}</button>
           <button class="btn subtle small" data-action="open-data-dir">${t("Abrir pasta de dados")}</button>
         </div>
+      </div>
+
+      <div class="card span-2">
+        <div class="card-head">
+          <div>
+            <h2>${t("Segurança do gateway")}</h2>
+            <p>${t("Token local e validação de origem.")}</p>
+          </div>
+          <span class="badge ${tokenInfo.configured ? "success" : "warn"}">${tokenInfo.configured ? t("Token ativo") : t("Sem token")}</span>
+        </div>
+        <div class="kv"><span>${t("Host/Origin")}</span><span class="badge success">${t("Protegido")}</span></div>
+        <div class="kv"><span>${t("Token")}</span><span>${tokenInfo.configured
+          ? (tokenInfo.source === "config" ? t("Definido no config.json") : t("Configurado"))
+          : t("Não configurado")}</span></div>
+        ${tokenInfo.configured ? `
+          <div class="base-url mt-14">
+            <code>${esc(tokenInfo.token)}</code>
+            <button class="icon-btn" data-action="copy" data-copy="${esc(tokenInfo.token)}" title="${t("Copiar token")}" aria-label="${t("Copiar token")}">${icon.copy}</button>
+          </div>
+          <p class="card-note">${t("O token é local e fica em {path}.", { path: gatewayTokenPath() })}</p>` : ""}
+        <p class="card-note">${t("O token é criado apenas em instalações novas. Instalações antigas continuam sem token para não quebrar o addon; gere um token aqui e atualize o gameKey.")}</p>
+        ${tokenInfo.source === "config"
+          ? `<p class="card-note">${t("O token vem de config.json ou GATEWAY_TOKEN e não pode ser alterado pela interface.")}</p>`
+          : `<div class="hero-actions">
+              <button class="btn ${tokenInfo.configured ? "ghost" : "primary"}" data-action="generate-gateway-token">${icon.refresh} ${tokenInfo.configured ? t("Gerar novo token") : t("Gerar token")}</button>
+              ${tokenInfo.configured ? `<button class="btn danger" data-action="remove-gateway-token">${icon.trash} ${t("Remover token")}</button>` : ""}
+            </div>`}
       </div>
 
       <div class="card danger-zone">
@@ -6591,6 +6670,78 @@ async function refreshStatus() {
   }
 }
 
+function applyGatewayTokenResult(result) {
+  if (!state.status) return;
+  state.status.gateway = {
+    ...(state.status.gateway ?? {}),
+    token: String(result?.token ?? ""),
+    tokenConfigured: Boolean(result?.tokenConfigured ?? result?.token),
+    tokenManaged: Boolean(result?.tokenManaged),
+    tokenSource: String(result?.tokenSource ?? "none")
+  };
+}
+
+function generateGatewayToken() {
+  const info = gatewayTokenInfo();
+  if (info.source === "config") {
+    toast(t("O token vem de config.json ou GATEWAY_TOKEN e não pode ser alterado pela interface."), true);
+    return;
+  }
+  if (!info.configured) {
+    performGenerateGatewayToken();
+    return;
+  }
+  openConfirm({
+    title: t("Gerar novo token?"),
+    message: t("O token atual deixa de funcionar. Atualize o gameKey do addon logo depois."),
+    subtitle: t("O addon precisa do token novo."),
+    confirmLabel: t("Gerar token"),
+    confirmTone: "primary",
+    iconHtml: icon.refresh,
+    onConfirm: performGenerateGatewayToken
+  });
+}
+
+async function performGenerateGatewayToken() {
+  closeModal();
+  try {
+    const result = await api("/api/gateway/token", { method: "POST" });
+    if (state.status) applyGatewayTokenResult(result);
+    else await refreshStatus();
+    render();
+    toast(t("Token gerado. Copie e cole no gameKey do addon."));
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+function removeGatewayToken() {
+  const info = gatewayTokenInfo();
+  if (info.source === "config") {
+    toast(t("O token vem de config.json ou GATEWAY_TOKEN e não pode ser alterado pela interface."), true);
+    return;
+  }
+  openConfirm({
+    title: t("Remover o token?"),
+    message: t("O gateway volta a aceitar chamadas sem token. Use apenas se precisar de compatibilidade com um addon antigo."),
+    confirmLabel: t("Remover token"),
+    onConfirm: performRemoveGatewayToken
+  });
+}
+
+async function performRemoveGatewayToken() {
+  closeModal();
+  try {
+    const result = await api("/api/gateway/token", { method: "DELETE" });
+    if (state.status) applyGatewayTokenResult(result);
+    else await refreshStatus();
+    render();
+    toast(t("Token removido. O gateway volta a aceitar chamadas sem token."));
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
 async function refreshTtsStatus() {
   try {
     state.tts = await api("/api/tts/status");
@@ -6669,6 +6820,12 @@ function bindEvents() {
           break;
         case "test-connection":
           await testConnection();
+          break;
+        case "generate-gateway-token":
+          generateGatewayToken();
+          break;
+        case "remove-gateway-token":
+          removeGatewayToken();
           break;
         case "check-update":
           await checkForUpdate();

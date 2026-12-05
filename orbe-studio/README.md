@@ -1,6 +1,6 @@
 # Orbe Studio
 
-Estúdio desktop para Windows que dá ao JennyAI um backend de IA local, com janela própria, escolha e gerenciamento de modelos Ollama (iniciar/parar, baixar/remover com progresso, benchmark e `keep_alive`), potência por personagem, histórico persistente com resumo local de memória, conversa de teste, voz local em PT-BR, um **Creator Studio** para criar pacotes `.orbe` de conteúdo declarativo com personas, prompts, **content skills**, presets e mídia, o **Orbe Tools**, um catálogo gratuito e curado que funciona offline, a aplicação de pacotes aos perfis com prévia, confirmação e reversão, uma **Biblioteca SFW** de modelos e presets com recomendação por RAM/CPU/VRAM, backup/restauração em JSON, backup automático com rotação, diagnóstico redigido, métricas locais de latência e memória, tema claro/escuro, um **visualizador local de modelos 3D 2.0** (`.bbmodel`, `.glb` e `.gltf`, com turntable WebM/GIF, PNG transparente, régua Minecraft, hierarquia de bones, timeline de keyframes e comparação lado a lado) e instalador Windows. Local por padrão, sem conta e sem tokens; provedores de nuvem são opcionais e ficam desligados até você configurar.
+Estúdio desktop para Windows que dá ao JennyAI um backend de IA local, com janela própria, escolha e gerenciamento de modelos Ollama (iniciar/parar, baixar/remover com progresso, benchmark e `keep_alive`), potência por personagem, histórico persistente com resumo local de memória, conversa de teste, voz local em PT-BR, um **Creator Studio** para criar pacotes `.orbe` de conteúdo declarativo com personas, prompts, **content skills**, presets e mídia, o **Orbe Tools**, um catálogo gratuito e curado que funciona offline, a aplicação de pacotes aos perfis com prévia, confirmação e reversão, uma **Biblioteca SFW** de modelos e presets com recomendação por RAM/CPU/VRAM, backup/restauração em JSON, backup automático com rotação, diagnóstico redigido, métricas locais de latência e memória, tema claro/escuro, um **visualizador local de modelos 3D 2.0** (`.bbmodel`, `.glb` e `.gltf`, com turntable WebM/GIF, PNG transparente, régua Minecraft, hierarquia de bones, timeline de keyframes e comparação lado a lado) e instalador Windows. Local por padrão, sem conta e sem telemetria; o gateway usa um token local e provedores de nuvem são opcionais e ficam desligados até você configurar.
 
 Este projeto é independente e não é afiliado ao Player2, ao Pleasure Horizons ou aos seus criadores. Nenhum código, voz, asset ou dado do Player2 é usado ou redistribuído: o gateway apenas responde no mesmo formato HTTP que o mod já conhece.
 
@@ -106,14 +106,18 @@ Com o jogo fechado, edite `config/jennyai.json`:
 ```json
 {
   "baseUrl": "http://127.0.0.1:4316/v1",
-  "gameKey": "",
+  "gameKey": "<token mostrado na Visão geral>",
   "voiceId": "orbe"
 }
 ```
 
-Mantenha os outros campos como estão. `gameKey` vazio funciona porque o gateway local não exige token por padrão. `voiceId` `orbe` ativa a voz local; **o campo não pode ficar vazio** para a voz funcionar. Deixe vazio apenas para desligar. O gateway ignora IDs desconhecidos e usa a voz configurada. Abra o jogo, entre no mundo e converse com qualquer personagem.
+Uma instalação nova cria um token local automaticamente e mostra o valor na **Visão geral** e em **Configurações > Segurança do gateway**. Copie o token para `gameKey`. Ele fica em `%APPDATA%\Orbe Studio\data\gateway-token.txt` e pode ser gerado de novo ou removido em Configurações; quem tiver o token pode falar com o gateway, então trate como senha.
 
-O endereço também aparece na página **Visão geral**, com botão de copiar.
+Instalações antigas continuam sem token para não quebrar o addon: nesse caso, `gameKey` vazio funciona. Se você definir `token` em `config.json` ou `GATEWAY_TOKEN`, esse valor vence e não pode ser alterado pela interface.
+
+O gateway só aceita `Host`/`Origin` do próprio PC (ou do host configurado) e recusa chamadas feitas por outros sites no navegador. `voiceId` `orbe` ativa a voz local; **o campo não pode ficar vazio** para a voz funcionar. Deixe vazio apenas para desligar. O gateway ignora IDs desconhecidos e usa a voz configurada. Abra o jogo, entre no mundo e converse com qualquer personagem.
+
+O endereço e o token também aparecem na página **Visão geral**, com botão de copiar.
 
 ## Voz local (TTS)
 
@@ -516,6 +520,7 @@ Atalhos: `Ctrl+1` a `Ctrl+9` trocam de página. `Enter` envia a mensagem; `Shift
 ## Dados e privacidade
 
 - O gateway escuta apenas em `127.0.0.1` por padrão.
+- O token do gateway fica em `gateway-token.txt` na pasta de dados e não é enviado a lugar nenhum. A interface o mostra em `/api/status` para copiar; o diagnóstico só informa se ele existe.
 - Não há telemetria, conta ou anúncio. No modo local (padrão), nenhuma conversa sai do computador.
 - O histórico e as configurações ficam em `profiles.json`, na pasta de dados mostrada em **Configurações**. O resumo de memória de cada perfil também fica nesse arquivo.
 - As métricas de desempenho ficam apenas na memória do processo: não são gravadas em disco e não incluem o texto das conversas. Reiniciar o app zera as amostras.
@@ -542,7 +547,7 @@ O arquivo `config.json` é opcional. Copie `config.example.json` se quiser mudar
 | --- | --- | --- |
 | `host` | `127.0.0.1` | Endereço de escuta. |
 | `port` | `4316` | Porta local. Evita conflito com a porta padrão do app do Player2 (`4315`). |
-| `token` | `""` | Se preenchido, exige `player2-game-key` ou `Authorization: Bearer`. |
+| `token` | `""` | Token explícito. Se preenchido, exige `player2-game-key` ou `Authorization: Bearer` e não pode ser alterado pela interface. Vazio usa `gateway-token.txt` quando existir. |
 | `llm.mode` | `mock` | `mock`, `ollama`, `openai` ou `gemini`. |
 | `llm.ollamaUrl` | `http://127.0.0.1:11434` | Endereço do Ollama. |
 | `llm.model` | `qwen2.5:7b` | Modelo local usado quando o perfil não tem modelo próprio. |
@@ -587,7 +592,8 @@ Rotas internas da interface (exigem o header `x-orbe-ui: 1`; o antigo `x-jennyai
 
 | Método | Rota | Função |
 | --- | --- | --- |
-| `GET` | `/api/status` | Estado resumido para o painel, incluindo provedor ativo, chaves configuradas (sem revelar a chave) e a última chamada do addon (`client`). |
+| `GET` | `/api/status` | Estado resumido para o painel, incluindo provedor ativo, chaves configuradas (sem revelar a chave), o token do gateway para a interface e a última chamada do addon (`client`). |
+| `POST/DELETE` | `/api/gateway/token` | Gera/rotaciona ou remove o token local; responde `409` quando o token vem de `config.json`/`GATEWAY_TOKEN`. |
 | `GET` | `/api/models?refresh=1` | Lista modelos do provedor ativo (Ollama, OpenAI-compatível ou Gemini). |
 | `GET` | `/api/library?refresh=1` | Catálogo SFW de modelos e presets, hardware, recomendação e estado de instalação no Ollama. |
 | `GET` | `/api/profiles` | Perfis e presets. |
@@ -640,10 +646,14 @@ O gateway responde `200` na hora, enfileira a geração por NPC, envia históric
 ```powershell
 npm test                # protocolo, configuração, migração, API, UI, i18n, Ollama falso e provedores falsos
 npm run smoke           # com o gateway rodando em outro terminal
+npm run release:check   # versão, docs, segredos e conteúdo do pacote
 npm run capture         # screenshots da UI em %TEMP%\jennyai-shots
 npm run icon            # regenera app/assets/icon.png e icon.ico
 npm run build:portable  # gera dist/Orbe Studio e o ZIP para Windows x64
+npm run provider:smoke -- --all  # testa chaves reais do seu ambiente, sem gravar nada
 ```
+
+O workflow `.github/workflows/orbe-studio-ci.yml` roda `npm ci`, `npm audit --audit-level=high`, os testes, o `release:check` e o build portátil em `windows-latest` a cada push ou PR que mexa em `orbe-studio/`; o ZIP fica como artefato por 7 dias. O Dependabot abre atualizações semanais. A matriz manual de instalação, atualização, portátil e segurança está em `VALIDATION.md`.
 
 Com Ollama real, aumente o tempo do smoke test:
 
@@ -697,7 +707,8 @@ test/               testes com node:test
 
 ## Validação realizada
 
-- 206 testes automatizados (`npm test`), incluindo protocolo, stream, token, API da interface, modelos do Ollama via servidor falso, persistência do histórico, preset inicial, cálculo automático de threads, schema de resposta, idioma, paridade das traduções, armazenamento de chaves, criptografia DPAPI com adaptador falso e falha de criptografia, migração do formato antigo, chave por provedor, mensagem de chave ausente, adaptadores OpenAI-compatível e Gemini com servidores falsos, troca de backend, atalhos de provedor (preenchimento, detecção pelo endereço e normalização de URL), presets de modelos gratuitos (OpenRouter, Groq e Gemini) e detecção de preço zero no catálogo do provedor, validação e armazenamento de pacotes `.orbe` (schema v1 e v2, content skills, tipos e limites), exportação/substituição em bloco, rotas de importação/exportação, catálogo Orbe Tools (manifesto, capas, instalação e substituição), aplicação e reversão de pacotes em perfis (incluindo skills sem trocar a persona) com sincronização do prompt de agentes ativos, backup/restauração com cópia de segurança, diagnóstico redigido, aviso 18+, migração de dados com preservação de perfis, chaves e fallback, resumo de memória (dobra, limite, injeção e limpeza), métricas (percentis, tokens/s, recomendação e ausência de texto), biblioteca SFW (catálogo único, presets válidos, faixas de hardware, recomendação, detecção de modelo instalado e rota `/api/library`), correção de taglines antigas com `U+FFFD` sem tocar em taglines personalizadas, normalização de chamadas de animação em formatos alternativos, fallback seguro de cumprimento/despedida, pedidos explícitos de aceno/dança/comemoração com proteção contra negação, posição/idioma da dica de animação, identidade do jogador no prompt, correção de onda para dança com histórico, alinhamento de `spoken_text`, corte de falas em duas frases, retries de recusa/desvio/pergunta/despedida, resposta direta a perguntas de sim/não, supressão de mensagens idênticas enquanto a resposta anterior está na fila e as exportações somente leitura de diagnóstico e catálogo (cabeçalho de download, conteúdo redigido, ausência de capas em data URI e rejeição de métodos diferentes de `GET`). A 0.17.0 acrescenta streaming NDJSON, cancelamento do cliente, regeneração sem duplicar o turno, comparação no modo Ollama, inspetor sem chamada ao modelo, extração de JSON parcial, leitura de SSE da OpenAI e do Gemini e a paridade das novas chaves de tradução. A 0.18.0 acrescenta o gerenciador do Ollama (status, start/stop, pull NDJSON com agregação por camada, cancelamento, remoção, unload, benchmark e validação de `keep_alive`), as rotas `/api/ollama/*`, a preferência global de `keep_alive` e a correção que envia `-1`/`0` como número para o Ollama. A 0.19.0 acrescenta os testes das funções puras do visualizador 2.0 (hierarquia de bones, keyframes da timeline, régua e quadros do turntable) e a cobertura de i18n do `viewer.js`. A 1.0.0 acrescenta os testes das travas de formato (perfis, backup e pacotes de versão futura), da preferência de atualização automática e dos helpers de disponibilidade/notas/erros do updater.
+- 223 testes automatizados (`npm test`), incluindo protocolo, stream, token, API da interface, modelos do Ollama via servidor falso, persistência do histórico, preset inicial, cálculo automático de threads, schema de resposta, idioma, paridade das traduções, armazenamento de chaves, criptografia DPAPI com adaptador falso e falha de criptografia, migração do formato antigo, chave por provedor, mensagem de chave ausente, adaptadores OpenAI-compatível e Gemini com servidores falsos, troca de backend, atalhos de provedor (preenchimento, detecção pelo endereço e normalização de URL), presets de modelos gratuitos (OpenRouter, Groq e Gemini) e detecção de preço zero no catálogo do provedor, validação e armazenamento de pacotes `.orbe` (schema v1 e v2, content skills, tipos e limites), exportação/substituição em bloco, rotas de importação/exportação, catálogo Orbe Tools (manifesto, capas, instalação e substituição), aplicação e reversão de pacotes em perfis (incluindo skills sem trocar a persona) com sincronização do prompt de agentes ativos, backup/restauração com cópia de segurança, diagnóstico redigido, aviso 18+, migração de dados com preservação de perfis, chaves e fallback, resumo de memória (dobra, limite, injeção e limpeza), métricas (percentis, tokens/s, recomendação e ausência de texto), biblioteca SFW (catálogo único, presets válidos, faixas de hardware, recomendação, detecção de modelo instalado e rota `/api/library`), correção de taglines antigas com `U+FFFD` sem tocar em taglines personalizadas, normalização de chamadas de animação em formatos alternativos, fallback seguro de cumprimento/despedida, pedidos explícitos de aceno/dança/comemoração com proteção contra negação, posição/idioma da dica de animação, identidade do jogador no prompt, correção de onda para dança com histórico, alinhamento de `spoken_text`, corte de falas em duas frases, retries de recusa/desvio/pergunta/despedida, resposta direta a perguntas de sim/não, supressão de mensagens idênticas enquanto a resposta anterior está na fila e as exportações somente leitura de diagnóstico e catálogo (cabeçalho de download, conteúdo redigido, ausência de capas em data URI e rejeição de métodos diferentes de `GET`). A 0.17.0 acrescenta streaming NDJSON, cancelamento do cliente, regeneração sem duplicar o turno, comparação no modo Ollama, inspetor sem chamada ao modelo, extração de JSON parcial, leitura de SSE da OpenAI e do Gemini e a paridade das novas chaves de tradução. A 0.18.0 acrescenta o gerenciador do Ollama (status, start/stop, pull NDJSON com agregação por camada, cancelamento, remoção, unload, benchmark e validação de `keep_alive`), as rotas `/api/ollama/*`, a preferência global de `keep_alive` e a correção que envia `-1`/`0` como número para o Ollama. A 0.19.0 acrescenta os testes das funções puras do visualizador 2.0 (hierarquia de bones, keyframes da timeline, régua e quadros do turntable) e a cobertura de i18n do `viewer.js`. A 1.0.0 acrescenta os testes das travas de formato (perfis, backup e pacotes de versão futura), da preferência de atualização automática e dos helpers de disponibilidade/notas/erros do updater.
+- Token do gateway e Host/Origin cobertos por testes próprios: geração de 32 bytes, reutilização do arquivo, instalação existente sem token, token explícito travado, comparação em tempo constante, Bearer, `POST`/`DELETE /api/gateway/token`, `409` no token de configuração, recusa de Host/Origin externos, wildcard e cabeçalhos CSP/COOP/CORP/Permissions-Policy. O diagnóstico continua mostrando apenas `tokenConfigured`.
 - Build portátil `0.16.0` gerado e executado em pasta de dados isolada e porta `4402`: `/health` respondeu `0.16.0` no modo `mock`, `/ui/` respondeu `200` com a paleta no HTML, `/api/connection/test` devolveu `ok: true` para o modo teste, `/api/support` respondeu `200` com `Content-Disposition` e a porta foi liberada no encerramento. ZIP com 160.455.824 bytes e SHA-256 `BA546B46103DFB0D363CB97749555AB0EDC69B91C5D34994BBB20D47F1421186`.
 - Instalador `0.16.0` validado em instalação silenciosa numa pasta temporária: o executável e o desinstalador foram criados, a desinstalação silenciosa removeu a pasta e preservou um marcador em `%APPDATA%\Orbe Studio`. Setup com 122.480.983 bytes e SHA-256 `12F8264FE442B767211BF6F81721B95D4FFCE3AB4EF04BF5C515CD0FB3385DDF`.
 - Painel e diagnóstico `0.16.0` validados no navegador com o gateway real: o checklist mostrou 2 de 5 itens prontos no modo teste, **Testar conexão** devolveu **Conexão ok** em menos de 1 ms, o spawn de um NPC atualizou o cartão do addon para **Addon conectado** com rota e total de chamadas, os logs abriram com filtro e estado vazio correto, a paleta abriu com `Ctrl+K` e filtrou/navegou até Configurações, e **Verificar atualizações** mostrou **Você já está na versão mais recente** sem erros no console. O tema claro também foi conferido na mesma sessão e o tema escuro foi restaurado.

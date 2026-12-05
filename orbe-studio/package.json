@@ -13,6 +13,8 @@
     "server": "node src/main.js",
     "test": "node --test",
     "smoke": "node scripts/smoke.js",
+    "release:check": "node scripts/release-check.mjs",
+    "provider:smoke": "node scripts/provider-smoke.mjs",
     "capture": "electron scripts/capture.cjs",
     "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1",
     "build:viewer": "node scripts/build-viewer.cjs",

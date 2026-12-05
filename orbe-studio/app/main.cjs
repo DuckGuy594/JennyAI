@@ -138,6 +138,13 @@ async function startGateway() {
   process.env.GATEWAY_DATA_DIR = dataDir;
 
   const config = loadConfig(process.env, APP_ROOT);
+  const { ensureGatewayToken } = await importModule("src/token.js");
+  try {
+    ensureGatewayToken({ dataDir, config, log: console });
+  } catch (error) {
+    console.warn(`[orbe] não consegui preparar o token local: ${error.message}`);
+  }
+
   const host = config.host === "0.0.0.0" ? "127.0.0.1" : config.host;
   const urlHost = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
   gatewayBaseUrl = `http://${urlHost}:${config.port}`;

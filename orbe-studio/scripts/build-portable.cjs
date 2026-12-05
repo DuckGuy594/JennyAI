@@ -27,9 +27,13 @@ const USAGE = `Orbe Studio ${VERSION} — portátil (Windows x64)
 2. Abra "Orbe Studio.exe".
 3. No JennyAI, use:
    baseUrl: http://127.0.0.1:4316/v1
-   gameKey: (vazio)
+   gameKey: (token mostrado na Visão geral)
    voiceId: orbe   (não deixe vazio: sem voiceId o mod não toca voz)
 4. Entre no mundo e converse com qualquer personagem.
+
+Copie o token da Visão geral para o gameKey. Instalações antigas sem token
+continuam aceitando gameKey vazio; nesse caso, você pode gerar um token em
+Configurações > Segurança do gateway e atualizar o gameKey depois.
 
 O aplicativo abre uma janela própria e mantém o gateway em segundo plano.
 Feche a janela para encerrar o gateway.
@@ -283,11 +287,20 @@ funcionando.
 
 Privacidade
 -----------
-O gateway escuta apenas em 127.0.0.1. Não há conta, tokens ou telemetria.
-No modo local (recomendado), as conversas vão somente para o Ollama
-configurado. A detecção de GPU/VRAM e os modelos 3D também rodam localmente. Provedores de nuvem são opcionais, ficam desligados por padrão e,
+O gateway escuta apenas em 127.0.0.1. Não há conta nem telemetria; o token
+local fica só no seu PC. No modo local (recomendado), as conversas vão somente
+para o Ollama configurado. A detecção de GPU/VRAM e os modelos 3D também rodam
+localmente. Provedores de nuvem são opcionais, ficam desligados por padrão e,
 quando ativados, enviam o texto da conversa ao serviço escolhido, que pode
 cobrar por uso. Leia o aviso de privacidade e custo nas Configurações.
+
+Segurança do gateway
+--------------------
+Instalações novas criam um token local em gateway-token.txt, na pasta de dados.
+Copie o token para gameKey. Em Configurações > Segurança do gateway você pode
+gerar outro ou remover o token. config.json e GATEWAY_TOKEN vencem e não podem
+ser alterados pela interface. O gateway recusa Host/Origin de outros sites;
+com host 0.0.0.0 ou :: o token é a proteção principal.
 
 Licença e créditos
 ------------------

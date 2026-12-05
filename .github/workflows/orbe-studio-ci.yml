@@ -1,0 +1,66 @@
+name: orbe-studio-ci
+
+# Testes, auditoria e build portátil do Orbe Studio em cada mudança.
+# Não publica release: o instalador assinado continua sendo um passo manual.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "orbe-studio/**"
+      - ".github/workflows/orbe-studio-ci.yml"
+  pull_request:
+    paths:
+      - "orbe-studio/**"
+      - ".github/workflows/orbe-studio-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbe-studio-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: orbe-studio
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: orbe-studio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build portable ZIP
+        run: npm run build:portable
+
+      - name: Check release inputs and package
+        run: npm run release:check
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v7
+        with:
+          name: orbe-studio-portable-${{ github.run_number }}
+          path: |
+            orbe-studio/dist/*.zip
+            orbe-studio/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

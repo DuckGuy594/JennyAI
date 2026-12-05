@@ -1136,6 +1136,41 @@ body.electron .titlebar {
   white-space: nowrap;
 }
 
+.token-box {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(5, 6, 8, 0.4);
+}
+
+.token-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.token-head strong {
+  font-size: 12px;
+}
+
+.token-box .base-url {
+  margin-top: 8px;
+  background: transparent;
+}
+
+.token-box .base-url code {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.token-box .card-note {
+  margin-top: 8px;
+}
+
 .steps {
   display: flex;
   flex-direction: column;

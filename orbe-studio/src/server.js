@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import http from "node:http";
@@ -18,7 +19,9 @@ import { PackError, PACK_FORMAT, PACK_KINDS, PACK_LANGUAGES, PACK_MEDIA_TYPES, P
 import { AGE_NOTICE_VERSION, ProfileStore } from "./profiles.js";
 import { presetList, resolveLlmSettings } from "./presets.js";
 import { SecretsStore } from "./secrets.js";
+import { checkRequestSource } from "./security.js";
 import { ToolCatalog } from "./tools.js";
+import { generateToken, removeGatewayToken, writeGatewayToken } from "./token.js";
 import { createTts } from "./tts.js";
 
 export const GATEWAY_VERSION = "1.0.2";
@@ -40,7 +43,10 @@ const MIME_TYPES = {
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
-  "x-frame-options": "DENY"
+  "x-frame-options": "DENY",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=()"
 };
 
 const STREAM_HEADERS = {
@@ -58,6 +64,8 @@ const UI_CSP = [
   "media-src 'self' data: blob:",
   "connect-src 'self' data: blob:",
   "font-src 'self'",
+  "object-src 'none'",
+  "frame-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'"
@@ -188,10 +196,36 @@ export function parseRoute(pathname) {
   return null;
 }
 
+function safeEqual(left, right) {
+  const a = Buffer.from(String(left ?? ""));
+  const b = Buffer.from(String(right ?? ""));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function isAuthorized(req, config) {
   if (!config.token) return true;
-  if (req.headers["player2-game-key"] === config.token) return true;
-  return req.headers.authorization === `Bearer ${config.token}`;
+  const gameKey = req.headers["player2-game-key"];
+  if (typeof gameKey === "string" && safeEqual(gameKey, config.token)) return true;
+  const authorization = req.headers.authorization;
+  if (typeof authorization === "string" && authorization.startsWith("Bearer ")) {
+    return safeEqual(authorization.slice(7), config.token);
+  }
+  return false;
+}
+
+function tokenState(config) {
+  const token = String(config.token ?? "");
+  return {
+    token,
+    tokenConfigured: Boolean(token),
+    tokenManaged: Boolean(config.tokenManaged),
+    tokenSource: config.tokenSource ?? (token ? "config" : "none")
+  };
+}
+
+/** O token definido em config.json/GATEWAY_TOKEN não é alterado pela interface. */
+function tokenLocked(config) {
+  return config.tokenSource === "config" || (Boolean(config.token) && !config.tokenManaged);
 }
 
 function normalizeModels(models) {
@@ -600,7 +634,7 @@ export function createGateway(config, options = {}) {
         mode: config.llm.mode,
         host: config.host,
         port: config.port,
-        tokenConfigured: Boolean(config.token),
+        ...tokenState(config),
         uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
         agents: store.list().length,
         streams: subscribers.size,
@@ -1865,6 +1899,31 @@ export function createGateway(config, options = {}) {
       }
     }
 
+    if (pathname === "/api/gateway/token") {
+      if (method !== "POST" && method !== "DELETE") return methodNotAllowed(res, "POST, DELETE");
+      if (tokenLocked(config)) {
+        return sendJson(res, 409, {
+          message: "O token vem de config.json ou GATEWAY_TOKEN e não pode ser alterado pela interface."
+        });
+      }
+
+      if (method === "POST") {
+        const token = writeGatewayToken(dataDir, generateToken());
+        config.token = token;
+        config.tokenManaged = true;
+        config.tokenSource = "file";
+        logEvent("info", "Token do gateway gerado; atualize o gameKey do addon.");
+        return sendJson(res, 200, tokenState(config));
+      }
+
+      removeGatewayToken(dataDir);
+      config.token = "";
+      config.tokenManaged = false;
+      config.tokenSource = "none";
+      logEvent("warn", "Token do gateway removido; o addon volta a usar gameKey vazio.");
+      return sendJson(res, 200, tokenState(config));
+    }
+
     if (pathname === "/api/settings") {
       if (method === "GET") {
         return sendJson(res, 200, {
@@ -1877,6 +1936,8 @@ export function createGateway(config, options = {}) {
             host: config.host,
             port: config.port,
             tokenConfigured: Boolean(config.token),
+            tokenManaged: Boolean(config.tokenManaged),
+            tokenSource: config.tokenSource ?? (config.token ? "config" : "none"),
             dataDir: profileStore.dataDir
           }
         });
@@ -2158,6 +2219,11 @@ export function createGateway(config, options = {}) {
   }
 
   async function handle(req, res) {
+    const source = checkRequestSource(req, config);
+    if (!source.ok) {
+      return sendJson(res, 403, { message: "origem não permitida", code: "source_not_allowed" });
+    }
+
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const pathname = url.pathname;
 
@@ -2196,7 +2262,9 @@ export function createGateway(config, options = {}) {
     }
 
     if (!isAuthorized(req, config)) {
-      return sendJson(res, 401, { message: "token inválido" });
+      return sendJson(res, 401, { message: "token inválido" }, {
+        "www-authenticate": 'Bearer realm="orbe-studio"'
+      });
     }
 
     const route = parseRoute(pathname);

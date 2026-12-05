@@ -1752,6 +1752,110 @@ test("token protege as rotas e o health continua aberto", async (t) => {
     "player2-game-key": "segredo"
   });
   assert.equal(authorized.status, 200);
+
+  const bearer = await postJson(`${baseUrl}/v1/npc/games/minecraft/npcs/spawn`, {
+    name: "Bia",
+    system_prompt: "Responda em português."
+  }, {
+    authorization: "Bearer segredo"
+  });
+  assert.equal(bearer.status, 200);
+
+  const wrong = await postJson(`${baseUrl}/v1/npc/games/minecraft/npcs/spawn`, {
+    name: "Mika",
+    system_prompt: "Reply in English."
+  }, {
+    "player2-game-key": "errado"
+  });
+  assert.equal(wrong.status, 401);
+  assert.match(wrong.headers.get("www-authenticate") ?? "", /Bearer/);
+});
+
+test("API do token gera, expõe no status e remove o token", async (t) => {
+  const { gateway, baseUrl, dataDir } = await startGateway();
+  t.after(() => gateway.close());
+
+  const before = await (await apiFetch(baseUrl, "/api/status")).json();
+  assert.equal(before.gateway.tokenConfigured, false);
+  assert.equal(before.gateway.token, "");
+  assert.equal(before.gateway.tokenSource, "none");
+
+  const generated = await apiFetch(baseUrl, "/api/gateway/token", { method: "POST" });
+  assert.equal(generated.status, 200);
+  const created = await generated.json();
+  assert.match(created.token, /^[a-f0-9]{64}$/);
+  assert.equal(created.tokenConfigured, true);
+  assert.equal(created.tokenManaged, true);
+  assert.equal(created.tokenSource, "file");
+  assert.equal(
+    fs.readFileSync(path.join(dataDir, "gateway-token.txt"), "utf8").trim(),
+    created.token
+  );
+
+  const after = await (await apiFetch(baseUrl, "/api/status")).json();
+  assert.equal(after.gateway.token, created.token);
+  assert.equal(after.gateway.tokenConfigured, true);
+  assert.equal(after.gateway.tokenSource, "file");
+
+  const removed = await apiFetch(baseUrl, "/api/gateway/token", { method: "DELETE" });
+  assert.equal(removed.status, 200);
+  assert.equal(fs.existsSync(path.join(dataDir, "gateway-token.txt")), false);
+
+  const final = await (await apiFetch(baseUrl, "/api/status")).json();
+  assert.equal(final.gateway.tokenConfigured, false);
+  assert.equal(final.gateway.token, "");
+  assert.equal(final.gateway.tokenSource, "none");
+});
+
+test("token explícito não pode ser trocado pela interface", async (t) => {
+  const { gateway, baseUrl } = await startGateway({ token: "segredo" });
+  t.after(() => gateway.close());
+
+  const generated = await apiFetch(baseUrl, "/api/gateway/token", { method: "POST" });
+  assert.equal(generated.status, 409);
+  const removed = await apiFetch(baseUrl, "/api/gateway/token", { method: "DELETE" });
+  assert.equal(removed.status, 409);
+});
+
+test("status expõe o token para a interface e o diagnóstico não o copia", async (t) => {
+  const { gateway, baseUrl } = await startGateway({ token: "segredo-super-secreto" });
+  t.after(() => gateway.close());
+
+  const status = await (await apiFetch(baseUrl, "/api/status")).json();
+  assert.equal(status.gateway.token, "segredo-super-secreto");
+  assert.equal(status.gateway.tokenConfigured, true);
+  assert.equal(status.gateway.tokenSource, "config");
+
+  const diagnostics = await apiFetch(baseUrl, "/api/diagnostics");
+  assert.equal(diagnostics.status, 200);
+  const text = await diagnostics.text();
+  assert.equal(text.includes("segredo-super-secreto"), false);
+  assert.match(text, /"tokenConfigured":true/);
+});
+
+test("servidor recusa Host e Origin externos", async (t) => {
+  const { gateway, baseUrl } = await startGateway();
+  t.after(() => gateway.close());
+
+  const badHost = await new Promise((resolve, reject) => {
+    const url = new URL(baseUrl);
+    http.get({
+      hostname: url.hostname,
+      port: url.port,
+      path: "/health",
+      headers: { host: "evil.example" }
+    }, (response) => {
+      response.resume();
+      response.on("end", () => resolve(response.statusCode));
+    }).on("error", reject);
+  });
+  assert.equal(badHost, 403);
+
+  const badOrigin = await fetch(`${baseUrl}/api/status`, {
+    headers: { "x-orbe-ui": "1", origin: "https://evil.example" }
+  });
+  assert.equal(badOrigin.status, 403);
+  assert.equal((await badOrigin.json()).code, "source_not_allowed");
 });
 
 test("kill remove o NPC e chat desconhecido devolve 404", async (t) => {
@@ -1908,6 +2012,11 @@ test("servidor entrega a interface com CSP e tipos corretos", async (t) => {
   assert.match(ui.headers.get("content-security-policy") ?? "", /default-src 'self'/);
   assert.match(ui.headers.get("content-security-policy") ?? "", /media-src 'self' data:/);
   assert.match(ui.headers.get("content-security-policy") ?? "", /img-src 'self' data: blob:/);
+  assert.match(ui.headers.get("content-security-policy") ?? "", /object-src 'none'/);
+  assert.match(ui.headers.get("content-security-policy") ?? "", /frame-src 'none'/);
+  assert.equal(ui.headers.get("cross-origin-opener-policy"), "same-origin");
+  assert.equal(ui.headers.get("cross-origin-resource-policy"), "same-origin");
+  assert.match(ui.headers.get("permissions-policy") ?? "", /camera=\(\)/);
   const html = await ui.text();
   assert.match(html, /Orbe Studio/);
   assert.match(html, /app\.js/);

@@ -7,6 +7,30 @@ usuário. Envie um relato privado ao maintainer pelo contato do repositório,
 com versão, passos para reproduzir e impacto. Você receberá uma confirmação
 quando o relato for triado.
 
+## Gateway local
+
+- O gateway escuta em `127.0.0.1` por padrão. Se você mudar `host` para
+  `0.0.0.0` ou `::`, ele fica acessível na rede e a checagem estrita de
+  `Host`/`Origin` é desligada; nesse caso o token é a proteção principal.
+- Instalações novas criam um token de 32 bytes em
+  `%APPDATA%\Orbe Studio\data\gateway-token.txt`. O valor aparece na interface
+  para você colar no `gameKey` do addon e nunca é enviado para fora do PC.
+- O token também pode vir de `token` no `config.json` ou de `GATEWAY_TOKEN`.
+  Nesse caso ele vence o arquivo e a interface não pode trocá-lo.
+- A comparação do token é feita em tempo constante. As rotas `/v1` aceitam
+  `player2-game-key` ou `Authorization: Bearer`; sem o token correto, respondem
+  `401` com `WWW-Authenticate: Bearer`.
+- Requisições com `Host` ou `Origin` de outro site são recusadas com `403`,
+  mesmo que tenham o header `x-orbe-ui`. Isso impede que uma página aberta no
+  navegador fale com o gateway (CSRF/DNS rebinding).
+- O token protege contra acesso pela rede e pelo navegador, não contra outro
+  processo rodando como o mesmo usuário do Windows: esse processo já pode ler a
+  pasta de dados e o próprio `gateway-token.txt`.
+- `/api/status` devolve o token para a interface copiar; `/api/diagnostics` e o
+  pacote de suporte mostram apenas `tokenConfigured`.
+- A interface entrega CSP com `object-src 'none'` e `frame-src 'none'`, além de
+  COOP, CORP e Permissions-Policy restritivos.
+
 ## Chaves de API
 
 - As chaves ficam em `secrets.json`, separado de `profiles.json`, e nunca são
@@ -31,9 +55,11 @@ aplicativo empacotado. A 1.0.2 corrige isso com `overrides` no `package.json`:
 - `glob` 14.0.7, `minimatch` 11.0.10 e `rimraf` 6.1.4.
 
 Com esses overrides, `npm audit` e `npm audit --omit=dev` reportam
-**0 vulnerabilidades**. A árvore corrigida foi validada com 206/206 testes e
-com o build completo do instalador NSIS. O app instalado não é afetado pelas
-ferramentas de build porque elas não são copiadas para o `app.asar`.
+**0 vulnerabilidades**. A árvore atual foi validada com 223/223 testes e o
+workflow `.github/workflows/orbe-studio-ci.yml` repete auditoria, testes,
+`release:check` e build portátil em `windows-latest`. O app instalado não é
+afetado pelas ferramentas de build porque elas não são copiadas para o
+`app.asar`.
 
 Ainda assim, o build deve ser feito em uma máquina confiável e a release deve
 ser conferida pelo SHA-256. Não use `npm audit fix --force`: ele sugere um

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added a re-runnable first-run setup wizard: age gate, welcome, backend choice, local voice test, addon check, summary and help. It opens on first run and can be reopened from Settings without changing any stored schema.
+- Added a local gateway token. Fresh installs generate a 32-byte token in `gateway-token.txt`; existing installs stay tokenless so older addon setups keep working. Settings can generate, rotate or remove the token, while `token` in `config.json` or `GATEWAY_TOKEN` always wins and is locked in the UI. Token comparison is timing-safe and `Authorization: Bearer` is accepted alongside `player2-game-key`.
+- Hardened the gateway: Host/Origin validation rejects cross-site browser requests, wildcard hosts opt out explicitly, `401` responses include `WWW-Authenticate`, and UI responses add COOP, CORP, Permissions-Policy and CSP `object-src`/`frame-src` restrictions. `/api/status` exposes the token to the local UI; diagnostics only report `tokenConfigured`.
+- Added app CI (`.github/workflows/orbe-studio-ci.yml`), weekly Dependabot updates, `npm run release:check`, `scripts/provider-smoke.mjs` for user-supplied provider keys, and `VALIDATION.md` with the install/update/portable/security matrix.
+- Validation: 223/223 automated tests, `npm audit --audit-level=high` with 0 findings, and a packaged portable smoke test passed 14/14 checks (token auto-creation, 401/200 auth, Host/Origin 403, CSP/COOP/CORP and token removal). The local validation ZIP is 154.0 MB with SHA-256 `6C0888ADCBDE2676BD7FFDCC75520FC4863749CEED07B8970F3FE9EDA5CB5DC3`; the clean Windows VM matrix and real cloud keys remain manual, user-provided checks.
+
 ## Orbe Studio 1.0.2 — 2026-12-05
 
 - Fixed the 12 build-time `npm audit` alerts (11 moderate, 1 high) with npm `overrides`: `tar` 8.1.3, `@electron/asar` 4.3.4, `@electron/universal` 3.0.6, `glob` 14.0.7, `minimatch` 11.0.10 and `rimraf` 6.1.4. `npm audit` and `npm audit --omit=dev` now report **0 vulnerabilities**. The packaged app was never affected because these are build tools, but the source tree is now clean.
