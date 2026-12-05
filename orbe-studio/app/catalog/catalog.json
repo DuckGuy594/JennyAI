@@ -1,0 +1,25 @@
+{
+  "format": "orbe-tools",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-04T12:00:00.000Z",
+  "packs": [
+    {
+      "id": "luna",
+      "file": "packs/luna.orbe",
+      "featured": true
+    },
+    {
+      "id": "mira",
+      "file": "packs/mira.orbe"
+    },
+    {
+      "id": "nova",
+      "file": "packs/nova.orbe"
+    },
+    {
+      "id": "atelie-de-estilo",
+      "file": "packs/atelie-de-estilo.orbe",
+      "featured": true
+    }
+  ]
+}

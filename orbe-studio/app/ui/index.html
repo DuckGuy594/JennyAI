@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Orbe Studio — estúdio local de modelos e agentes para o JennyAI.">
+  <title>Orbe Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>O</span>
+        </div>
+        <div class="brand-copy">
+          <strong>Orbe</strong>
+          <span>Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegação principal" data-i18n-aria-label="Navegação principal">
+        <button class="nav-item" data-action="navigate" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+          <span data-i18n="Visão geral">Visão geral</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="agents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.4-3.2 2.5-5 5.5-5s5.1 1.8 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 15.2c1.7.6 2.7 2.2 3 4.8"/></svg>
+          <span data-i18n="Agentes">Agentes</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="models">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
+          <span data-i18n="Modelos">Modelos</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M8 7h8M8 11h6"/></svg>
+          <span data-i18n="Biblioteca">Biblioteca</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="viewer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/><path d="m8 9.5 8 4.5"/></svg>
+          <span data-i18n="Modelos 3D">Modelos 3D</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="power">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="7" cy="17" r="2"/></svg>
+          <span data-i18n="Potência">Potência</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5H5l-2 2V12A8.5 8.5 0 0 1 11.5 3.5h1A8.5 8.5 0 0 1 21 12Z"/><path d="M8 11h8M8 15h5"/></svg>
+          <span data-i18n="Conversa">Conversa</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="creator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
+          <span data-i18n="Criador">Criador</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="tools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="Orbe Tools">Orbe Tools</span>
+        </button>
+        <button class="nav-item" data-action="navigate" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.1.4.3.7.6 1 .3.26.7.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.6Z"/></svg>
+          <span data-i18n="Configurações">Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status" id="sidebar-status">
+          <span class="dot"></span>
+          <span data-i18n="Conectando...">Conectando...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="titlebar" id="titlebar">
+        <div class="titlebar-copy">
+          <span class="titlebar-eyebrow" data-i18n="ESTÚDIO LOCAL">ESTÚDIO LOCAL</span>
+          <span class="titlebar-title" id="titlebar-title" data-i18n="Visão geral">Visão geral</span>
+        </div>
+        <div class="titlebar-actions">
+          <button class="titlebar-search" data-action="open-palette" title="Abrir paleta de comandos" aria-label="Abrir paleta de comandos" data-i18n-title="Abrir paleta de comandos" data-i18n-aria-label="Abrir paleta de comandos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <span data-i18n="Pesquisar">Pesquisar</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="icon-btn" data-action="open-help" title="Ajuda" aria-label="Ajuda" data-i18n-title="Ajuda" data-i18n-aria-label="Ajuda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.6 1.2-1.6 2.6"/><path d="M12 17h.01"/></svg>
+          </button>
+          <button class="icon-btn" data-action="refresh" title="Atualizar dados" aria-label="Atualizar dados" data-i18n-title="Atualizar dados" data-i18n-aria-label="Atualizar dados">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="loading-state">
+          <div class="loading-orb"></div>
+          <p data-i18n="Carregando seu painel...">Carregando seu painel...</p>
+        </div>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-item" id="status-gateway"><span class="dot"></span><span>Gateway</span></div>
+        <div class="status-item" id="status-ollama"><span class="dot"></span><span data-i18n="Provedor">Provedor</span></div>
+        <div class="status-item" id="status-agents"><span class="dot dot-idle"></span><span>0 agentes ativos</span></div>
+        <div class="status-spacer"></div>
+        <div class="status-item status-muted" id="status-version">v1.0.2</div>
+      </footer>
+    </div>
+  </div>
+
+  <dialog id="modal" class="modal"></dialog>
+  <dialog id="palette" class="palette" aria-label="Paleta de comandos">
+    <div class="palette-card">
+      <div class="palette-search">
+        <span class="palette-search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        </span>
+        <input id="palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Pesquisar páginas e ações" data-i18n-placeholder="Pesquisar páginas e ações" aria-label="Pesquisar páginas e ações" data-i18n-aria-label="Pesquisar páginas e ações">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-list" id="palette-list"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="navegar">navegar</span></span>
+        <span><kbd>Enter</kbd> <span data-i18n="abrir">abrir</span></span>
+        <span><kbd>Esc</kbd> <span data-i18n="fechar">fechar</span></span>
+      </div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

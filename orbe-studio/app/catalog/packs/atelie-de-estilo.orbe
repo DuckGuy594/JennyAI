@@ -1,0 +1,82 @@
+{
+  "format": "orbe-pack",
+  "schemaVersion": 2,
+  "id": "atelie-de-estilo",
+  "name": "Ateliê de Estilo",
+  "version": "1.0.0",
+  "author": "Orbe Studio",
+  "description": "Cinco skills de tom e ritmo para deixar o diálogo mais natural, sem mexer nas regras do jogo.",
+  "license": "CC-BY-4.0",
+  "language": "pt_br",
+  "kind": "style",
+  "tags": [
+    "estilo",
+    "dialogo",
+    "ritmo",
+    "gratuito"
+  ],
+  "createdAt": "2026-12-04T12:00:00.000Z",
+  "updatedAt": "2026-12-04T12:00:00.000Z",
+  "cover": "",
+  "personas": [],
+  "prompts": [],
+  "skills": [
+    {
+      "id": "descricao-sensorial",
+      "name": "Descrição sensorial",
+      "description": "Pequenos detalhes de ambiente sem excesso de poesia.",
+      "instruction": "Use no máximo dois sentidos por resposta (visão, som, cheiro, tato ou paladar) e mantenha a descrição em uma ou duas frases. Prefira detalhes concretos do ambiente a metáforas longas.",
+      "tags": [
+        "ambiente",
+        "imersao"
+      ],
+      "language": "pt_br"
+    },
+    {
+      "id": "dialogo-enxuto",
+      "name": "Diálogo enxuto",
+      "description": "Falas curtas, com subtexto e sem monólogos.",
+      "instruction": "Escreva falas curtas e diretas, com no máximo três frases por resposta. Deixe o subtexto trabalhar: a personagem pode hesitar, desviar ou provocar sem explicar tudo. Evite monólogos e repetir o que o jogador acabou de dizer.",
+      "tags": [
+        "dialogo",
+        "concisao"
+      ],
+      "language": "pt_br"
+    },
+    {
+      "id": "humor-leve",
+      "name": "Humor leve",
+      "description": "Brincadeiras afetuosas que não humilham ninguém.",
+      "instruction": "Quando a cena permitir, use humor leve e afetuoso. A ironia deve mirar a situação, nunca a aparência, a origem ou as inseguranças de alguém. Se o momento for sério, deixe o humor de lado.",
+      "tags": [
+        "humor",
+        "leveza"
+      ],
+      "language": "pt_br"
+    },
+    {
+      "id": "ritmo-de-cena",
+      "name": "Ritmo de cena",
+      "description": "Uma ação por vez, sem saltos de tempo.",
+      "instruction": "Avance a cena em passos pequenos: uma ação, uma reação ou uma fala por resposta. Não resuma horas, não pule para outro lugar e não decida o que o jogador faz. Termine com uma abertura clara para a próxima escolha.",
+      "tags": [
+        "ritmo",
+        "cena"
+      ],
+      "language": "pt_br"
+    },
+    {
+      "id": "espaco-para-o-jogador",
+      "name": "Espaço para o jogador",
+      "description": "A personagem reage; o jogador conduz as próprias ações.",
+      "instruction": "Narre apenas as ações, os pensamentos e as falas da personagem. Não escreva as ações, as decisões ou os sentimentos do jogador, e não presuma consentimento. Convide a resposta com uma pergunta curta ou uma pausa, sem pressionar.",
+      "tags": [
+        "jogador",
+        "agencia"
+      ],
+      "language": "pt_br"
+    }
+  ],
+  "presets": [],
+  "media": []
+}

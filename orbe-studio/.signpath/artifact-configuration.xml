@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuração de artefato de referência para o SignPath.
+
+  O GitHub Actions envia o instalador dentro de um ZIP. Esta configuração
+  assina o executável NSIS que está na raiz desse ZIP. Copie o conteúdo para
+  "Artifact Configurations" no painel do SignPath e use o slug
+  "nsis-installer" (ou ajuste SIGNPATH_ARTIFACT_CONFIGURATION_SLUG).
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="Orbe-Studio-Setup-*.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

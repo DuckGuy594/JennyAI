@@ -1,0 +1,32 @@
+{
+  "host": "127.0.0.1",
+  "port": 4316,
+  "token": "",
+  "llm": {
+    "mode": "mock",
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "model": "qwen2.5:7b",
+    "temperature": 0.8,
+    "timeoutMs": 120000,
+    "keepAlive": "5m",
+    "openaiUrl": "https://api.openai.com/v1",
+    "openaiModel": "gpt-4o-mini",
+    "geminiUrl": "https://generativelanguage.googleapis.com/v1beta",
+    "geminiModel": "gemini-2.0-flash"
+  },
+  "tts": {
+    "enabled": true,
+    "engine": "auto",
+    "voice": "",
+    "piperPath": "",
+    "voicePath": "",
+    "espeakData": "",
+    "maxChars": 600,
+    "timeoutMs": 20000,
+    "bitrate": 64
+  },
+  "dataDir": "data",
+  "responseTtlMs": 60000,
+  "maxBodyBytes": 1048576,
+  "debug": false
+}

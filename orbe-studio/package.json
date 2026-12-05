@@ -1,0 +1,105 @@
+{
+  "name": "orbe-studio",
+  "productName": "Orbe Studio",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Estúdio local com janela nativa para usar o JennyAI com Ollama e provedores de nuvem opcionais, sem Player2.",
+  "author": "DuckGuy594",
+  "license": "MIT",
+  "type": "module",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "server": "node src/main.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js",
+    "capture": "electron scripts/capture.cjs",
+    "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1",
+    "build:viewer": "node scripts/build-viewer.cjs",
+    "prebuild:portable": "npm run build:viewer",
+    "build:portable": "node scripts/build-portable.cjs",
+    "signing:check": "node scripts/check-signing.mjs",
+    "prebuild:installer": "npm run build:viewer && npm run signing:check",
+    "build:installer": "electron-builder --win nsis --x64 --publish never"
+  },
+  "overrides": {
+    "tar": "8.1.3",
+    "@electron/asar": "4.3.4",
+    "@electron/universal": "3.0.6",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
+    "rimraf": "6.1.4"
+  },
+  "build": {
+    "appId": "com.duckguy594.orbestudio",
+    "productName": "Orbe Studio",
+    "copyright": "Copyright © 2026 DuckGuy594",
+    "forceCodeSigning": false,
+    "directories": {
+      "output": "dist/installer"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "DuckGuy594",
+      "repo": "JennyAI",
+      "releaseType": "release"
+    },
+    "files": [
+      "app/**/*",
+      "src/**/*",
+      "package.json",
+      "LICENSE",
+      "README.md",
+      "FORMATS.md",
+      "SECURITY.md",
+      "SIGNING.md",
+      "THIRD-PARTY-NOTICES.txt",
+      "config.example.json",
+      "!app/assets/icon.svg",
+      "!**/*.map",
+      "!dist/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/assets/icon.ico",
+      "artifactName": "Orbe-Studio-Setup-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Orbe Studio",
+      "uninstallDisplayName": "Orbe Studio ${version}",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "app/assets/icon.ico",
+      "uninstallerIcon": "app/assets/icon.ico"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.1",
+    "esbuild": "^0.25.12",
+    "three": "^0.185.1",
+    "three-blockbench": "^0.1.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "gifenc": "^1.0.3",
+    "wasm-media-encoders": "^0.7.0"
+  }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## Orbe Studio 1.0.2 — 2026-12-05
+
+- Fixed the 12 build-time `npm audit` alerts (11 moderate, 1 high) with npm `overrides`: `tar` 8.1.3, `@electron/asar` 4.3.4, `@electron/universal` 3.0.6, `glob` 14.0.7, `minimatch` 11.0.10 and `rimraf` 6.1.4. `npm audit` and `npm audit --omit=dev` now report **0 vulnerabilities**. The packaged app was never affected because these are build tools, but the source tree is now clean.
+- Published the sanitized desktop app source in the public repository under `orbe-studio/`. Local-only files (`config.json`, `data/`, `node_modules/`, `dist/`, logs, backups, `secrets.json`, `.env`, `.pfx`) are excluded, the sample player name was replaced and machine-specific benchmark notes were generalized. The app keeps its MIT license and third-party notices.
+- Added `.github/workflows/orbe-studio-sign.yml` and `.signpath/artifact-configuration.xml` for the SignPath Foundation. The workflow installs, audits, tests, builds the portable ZIP and the NSIS installer, submits the unsigned installer to SignPath, waits for manual approval, verifies the Authenticode signature and regenerates `latest.yml` and the `.blockmap` from the signed bytes with `scripts/finalize-signed-release.mjs`. The 1.0.2 installer itself remains **unsigned** until the SignPath account and organization are approved.
+- Bumped the app to 1.0.2 in `package.json`, `package-lock.json`, `GATEWAY_VERSION` and the UI footer; updated the app README, ROADMAP, SECURITY and SIGNING documents.
+- Validation: 206/206 automated tests, `npm audit` and `npm audit --omit=dev` both 0. The portable build answered `/health` with version 1.0.2 on an isolated data folder and released the test port on exit.
+- Release assets: `Orbe-Studio-1.0.2-win-x64.zip` (161,458,282 bytes, SHA-256 `92B6A5EF6D95616E05687E6EC7BA3876A7E3464780E31DFA2A6712F34D03FF5C`), `Orbe-Studio-Setup-1.0.2-win-x64.exe` (122,855,920 bytes, SHA-256 `1402184A2E755A2ED550F2CF9FB27198952CEFD01F4FD4D50511CF809AAFCD3E`), `latest.yml` (367 bytes, SHA-256 `F8831B4BC179A3061DC8CBD3A640BA7C609D47383BE2EF8C48C4818ECB78DC35`), `Orbe-Studio-Setup-1.0.2-win-x64.exe.blockmap` (129,971 bytes, SHA-256 `8F243BC9095A914F5AFB9750808B4A6BD23B5317BD8B759AB9EBCF2C45BD9B4F`) and `jennyai-2.2.3.jar` (447,962 bytes, SHA-256 `D8CC8DAE9EE80CF0005C3EB91D4EC20FA6E5826A7437072B190ED3B3262A5F93`).
+- The addon remains **2.2.3**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 1.0.1 release and its assets are preserved.
+
 ## Orbe Studio 1.0.1 — 2026-12-05
 
 - Added **free-model presets** to the OpenAI-compatible card: OpenRouter (`openrouter/free`), Groq (`openai/gpt-oss-120b`) and the Gemini free models. The preset selector now marks free providers, a **Free model** selector fills the model field with current IDs, and the API-key link opens the correct dashboard (`openrouter.ai/keys`, `console.groq.com/keys`, `aistudio.google.com/app/apikey`). Keys remain user-supplied and are stored only on the user's machine.

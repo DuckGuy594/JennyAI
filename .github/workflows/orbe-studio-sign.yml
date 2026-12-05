@@ -1,0 +1,129 @@
+# Build do Orbe Studio no CI e assinatura Authenticode pelo SignPath.
+#
+# Este workflow só é executado manualmente. Depois que a conta do SignPath
+# Foundation for aprovada e os secrets/variables abaixo existirem, rode-o no
+# commit ou na tag da release. A release em si continua sendo publicada pelo
+# maintainer depois de conferir o instalador assinado.
+#
+# Secrets:
+#   SIGNPATH_API_TOKEN
+# Variables (opcionais; os padrões estão abaixo):
+#   SIGNPATH_ORGANIZATION_ID
+#   SIGNPATH_PROJECT_SLUG                  (padrão: orbe-studio)
+#   SIGNPATH_SIGNING_POLICY_SLUG           (padrão: release-signing)
+#   SIGNPATH_ARTIFACT_CONFIGURATION_SLUG   (padrão: nsis-installer)
+
+name: orbe-studio-sign
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch ou tag a compilar (vazio = ref atual)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbe-studio-sign-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-sign:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: orbe-studio
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: orbe-studio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build unsigned portable and installer
+        run: |
+          npm run build:portable
+          npm run build:installer
+
+      - name: Collect unsigned installer
+        id: package
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $version = $pkg.version
+          $name = "Orbe-Studio-Setup-$version-win-x64.exe"
+          $installer = Join-Path "dist/installer" $name
+          if (-not (Test-Path $installer)) { throw "Instalador não encontrado: $installer" }
+          New-Item -ItemType Directory -Force unsigned | Out-Null
+          Copy-Item $installer "unsigned/$name"
+          Add-Content $env:GITHUB_OUTPUT "version=$version"
+          Add-Content $env:GITHUB_OUTPUT "installer=$name"
+
+      - name: Upload unsigned installer
+        id: upload-unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: orbe-studio-unsigned-${{ steps.package.outputs.version }}
+          path: orbe-studio/unsigned/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Submit signing request to SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'orbe-studio' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'nsis-installer' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Regenerate blockmap and latest.yml from signed bytes
+        shell: pwsh
+        run: |
+          $name = "${{ steps.package.outputs.installer }}"
+          $signed = Join-Path $env:GITHUB_WORKSPACE "signed/$name"
+          if (-not (Test-Path $signed)) { throw "Artefato assinado não encontrado: $signed" }
+          node scripts/finalize-signed-release.mjs $signed
+
+      - name: Verify Authenticode signature
+        shell: pwsh
+        run: |
+          $name = "${{ steps.package.outputs.installer }}"
+          $status = (Get-AuthenticodeSignature "dist/installer/$name").Status
+          if ($status -ne "Valid") { throw "Assinatura inválida: $status" }
+          Get-AuthenticodeSignature "dist/installer/$name" |
+            Format-List Status, StatusMessage, SignerCertificate
+
+      - name: Upload signed release assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: orbe-studio-signed-${{ steps.package.outputs.version }}
+          path: |
+            orbe-studio/dist/installer/Orbe-Studio-Setup-${{ steps.package.outputs.version }}-win-x64.exe
+            orbe-studio/dist/installer/Orbe-Studio-Setup-${{ steps.package.outputs.version }}-win-x64.exe.blockmap
+            orbe-studio/dist/installer/latest.yml
+            orbe-studio/dist/installer/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
