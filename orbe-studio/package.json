@@ -96,7 +96,7 @@
     "electron": "^45.6.1",
     "electron-builder": "^26.18.1",
     "esbuild": "^0.25.12",
-    "three": "^0.185.1",
+    "three": "^0.187.0",
     "three-blockbench": "^0.1.0"
   },
   "dependencies": {
