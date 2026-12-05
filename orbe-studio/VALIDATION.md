@@ -113,7 +113,8 @@ Smoke local em 2026-12-05, com dados temporários em vez de `%APPDATA%\Orbe Stud
 - [x] Pacote portátil 1.1.0 executado com `GATEWAY_DATA_DIR` temporário: `/health` respondeu 1.1.0, `/api/community` respondeu schema 1, o aviso apareceu no cartão e no toast, os downloads do `.orbe` e do JSON responderam HTTP 200, a exclusão respondeu HTTP 200 e não houve erro de console. ZIP de 161.508.972 bytes, SHA-256 `71F98433D83EEAAFF0477B177DD02FC256542B43BFB4331B422E388FB0108261`.
 - [x] Instalador 1.1.0 instalado em silêncio numa pasta temporária (código 0): o app instalado respondeu `/health` 1.1.0, `/api/community` schema 1, criou um envio com avisos `email, apiKey`, baixou `.orbe`/JSON e excluiu o envio com HTTP 200. A desinstalação silenciosa removeu a pasta de instalação e preservou os dados temporários.
 - [x] Os artefatos publicados da 1.0.4 foram preservados em `work/artifacts/orbe-studio-1.0.4-published/` antes do build; ZIP e instalador mantiveram os hashes publicados.
-- [ ] Pendente: atualização real 1.0.4 → 1.1.0 pelo updater e curadoria real de um envio. Nada foi enviado ao PH.
+- [x] Atualização real 1.0.4 → 1.1.0 pelo updater: a instalação 1.0.4 encontrou a 1.1.0, baixou o diferencial de 1.805.801 bytes, instalou em silêncio e reabriu 1.1.0 respondendo `/health`; o app reaberto usou o `%APPDATA%\Orbe Studio` existente e preservou os 6 perfis, `pt_br`, `autoUpdate`, os 4 backups e `secrets.json`; apenas `savedAt` do `profiles.json` e o `updater-state.json` mudaram. A cópia temporária foi desinstalada e os atalhos e a entrada de desinstalação foram removidos.
+- [ ] Pendente: curadoria real de um envio. Nada foi enviado ao PH.
 
 ## Registro
 
@@ -122,7 +123,7 @@ Smoke local em 2026-12-05, com dados temporários em vez de `%APPDATA%\Orbe Stud
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
 | 1.0.3 | 2026-12-05 | 11 x64 | ok | 1.0.2 → 1.0.3 ok | ok (15/15 no pacote) | ok (15/15 no pacote) | pendente | 226/226 testes; instalado e portátil 15/15; auto-update real preservou 6 perfis, pt_br, 4 backups e autoUpdate; bandeja e saída limpa (código 0) |
 | 1.0.4 | 2026-12-05 | 11 x64 | ok | 1.0.3 → 1.0.4 ok | ok (10/10 focado) | ok (10/10 focado) | pendente | 226/226 testes; correção do aviso do catálogo em 4 idiomas; auto-update real preservou 6 perfis, pt_br, 4 backups, autoUpdate, segredo, atalho e estado sem token; 17/17 checagens |
-| 1.1.0 | 2026-12-05 | 11 x64 | ok (silenciosa em pasta temporária) | pendente (1.0.4 → 1.1.0) | ok (comunidade) | ok (comunidade) | pendente | 233/233 testes; aba Comunidade com aviso local de dados sensíveis em 4 idiomas; portátil e instalador responderam 1.1.0, schema 1, downloads e exclusão HTTP 200; desinstalação preservou os dados temporários; publicado sem assinatura |
+| 1.1.0 | 2026-12-05 | 11 x64 | ok (silenciosa em pasta temporária) | 1.0.4 → 1.1.0 ok (diferencial de 1.805.801 bytes; 6 perfis, pt_br, 4 backups e secrets preservados; savedAt e updater-state alterados) | ok (comunidade) | ok (comunidade) | pendente | 233/233 testes; aba Comunidade com aviso local de dados sensíveis em 4 idiomas; portátil e instalador responderam 1.1.0, schema 1, downloads e exclusão HTTP 200; desinstalação preservou os dados temporários; publicado sem assinatura |
 
 Artefatos da 1.0.3:
 
@@ -152,7 +153,7 @@ Artefatos da 1.1.0:
 
 Publicação pós-release: a tag `orbe-studio-v1.1.0` e a release **Orbe Studio 1.1.0** foram publicadas com cinco assets, aparecem como **Latest** em `gh release list` e os hashes locais conferem com os digests da API do GitHub (`SHA256SUMS.txt` digest `7a099b7b...`). Os assets publicados foram preservados em `work/artifacts/orbe-studio-1.1.0-published/` com os mesmos hashes.
 
-Atualização real 1.0.4 → 1.1.0: **pendente**. O instalador 1.1.0 é o mesmo formato e o `latest.yml` foi gerado, mas a atualização real pelo updater deve ser repetida numa instalação existente depois da publicação e conferida contra os dados do usuário.
+Atualização real 1.0.4 → 1.1.0: o updater da instalação 1.0.4 encontrou a 1.1.0, baixou o diferencial de 1.805.801 bytes (blockmap), instalou em silêncio pelo mesmo IPC do botão e reabriu 1.1.0 respondendo `/health`. O app reaberto usou o `%APPDATA%\Orbe Studio` existente: os 6 perfis, `pt_br`, `autoUpdate`, os 4 backups e `secrets.json` foram preservados (hash do segredo inalterado); apenas `savedAt` do `profiles.json` e o `updater-state.json` mudaram. O `updater-state.json` passou a reportar `currentVersion` 1.1.0 e `status` `not-available` na checagem seguinte. A instalação temporária foi desinstalada, os atalhos e a entrada de desinstalação foram removidos e a porta 4316 foi liberada.
 
 ## Limitações conhecidas
 
@@ -160,4 +161,4 @@ Atualização real 1.0.4 → 1.1.0: **pendente**. O instalador 1.1.0 é o mesmo 
 - Chaves reais de OpenRouter/Groq/Gemini são fornecidas pelo testador e não entram no CI.
 - A assinatura Authenticode depende da aprovação do SignPath Foundation; até lá o SmartScreen pode avisar.
 - O teste de atualização automática precisa do instalador NSIS publicado, não do ZIP portátil.
-- A atualização real 1.0.4 → 1.1.0 ainda não foi executada neste ciclo; o `latest.yml` e o `.blockmap` estão prontos e o fluxo deve ser conferido após a publicação.
+- O app reaberto pelo instalador do updater não herda `APPDATA`/`GATEWAY_DATA_DIR` de um teste isolado; ele usa o `%APPDATA%\Orbe Studio` existente. Para um teste realmente isolado, use uma conta do Windows ou VM separada.
