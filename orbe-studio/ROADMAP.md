@@ -405,7 +405,8 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 - [x] **0.19.0:** visualizador 2.0 com WebM/GIF turntable, PNG transparente, régua Minecraft, hierarquia de bones, timeline e comparação lado a lado.
 - [x] **1.0.0:** formato/backup estáveis, atualização automática no instalador, empacotamento e preparação de assinatura; o certificado de assinatura ainda não está disponível.
 - [x] **1.0.1:** presets de modelos gratuitos (OpenRouter `openrouter/free`, Groq GPT-OSS/Qwen e Gemini Flash 3.x), correção do Gemini 2.0 aposentado, voz do addon com `voiceId` vazio tratado como `orbe`, diagnóstico de assinatura/SignPath, documentação de auditoria e README atualizado.
-- [ ] **Assinatura real:** configurar um certificado de code signing e assinar o instalador para reduzir avisos do SmartScreen. O SignPath só assina depois que o código do app estiver em repositório público ou houver plano pago.
+- [x] **1.0.2:** código do app publicado em `orbe-studio/`, auditoria de dependências zerada com `overrides` (`tar`, `@electron/asar`, `@electron/universal`, `glob`, `minimatch` e `rimraf`), workflow de build/assinatura do SignPath e documentação de segurança atualizada.
+- [ ] **Assinatura real:** o código do app já está público em `orbe-studio/` e o workflow `.github/workflows/orbe-studio-sign.yml` está pronto. Falta a aprovação da conta/organização no SignPath Foundation e a configuração dos secrets; até lá o instalador continua sem assinatura.
 - [ ] **Próxima fase:** curadoria de envios da comunidade e formulário de submissão, ainda sem contas ou pagamentos.
 - [ ] Contas, avaliações, conteúdo adulto separado e marketplace pago somente depois de base legal, moderação e idade verificada.
 
@@ -422,7 +423,7 @@ JennyAI (mod) --HTTP--> gateway local (Electron main) --HTTP--> Ollama
 
 - [ ] Permissão do PH obtida e registrada.
 - [x] JennyAI 2.2.0 testado em jogo com o gateway local.
-- [ ] Nenhum asset/código do PH ou Player2 no repositório.
-- [ ] README e licença revisados; avisos de terceiros incluídos no instalador.
+- [x] Nenhum asset/código do PH ou Player2 no repositório.
+- [x] README e licença revisados; avisos de terceiros incluídos no instalador.
 - [ ] Capturas SFW.
 - [ ] Ticket na Library of Alexandria só depois da permissão e dos testes.
