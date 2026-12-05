@@ -1,5 +1,19 @@
 # Changelog
 
+## Orbe Studio 1.0.0 — 2026-12-05
+
+- Added **automatic updates** to the Windows installer through `electron-updater` 6.8.11 and the GitHub provider: check 15 seconds after launch and every 4 hours, download in the background with percentage and speed, and install only after the user confirms **Restart and install**. `autoInstallOnAppQuit` applies a downloaded update when the app is closed normally.
+- Added an IPC/preload bridge (`orbe:updater-status`, `check`, `download`, `install`, `setEnabled`) and a serializable updater state persisted to `updater-state.json` for diagnostics.
+- Added updater UI: a download/install banner on the dashboard, a status card with progress and actions in Settings, and an **Automatic updates** preference saved in `profiles.json`. The portable ZIP and standalone gateway report that automatic updates are unavailable and keep the GitHub link.
+- Frozen the local formats for the 1.x line: `profiles.json` version 1, `orbe-backup` schema 1 and `.orbe` pack schemas 1/2. Files from a newer version are refused with a clear message instead of being downgraded or rewritten. Profile writes remain atomic. The full contract is in `FORMATS.md`.
+- Added explicit format-version errors for profile state, backups and `.orbe` packs, plus tests that verify a newer `profiles.json` is neither renamed nor overwritten.
+- Prepared **code signing**: documented `CSC_LINK` and `CSC_KEY_PASSWORD`, added `npm run signing:check`, and made `forceCodeSigning: false` explicit. Without a certificate the installer is still unsigned and SmartScreen may warn.
+- The installer build now emits `latest.yml`, `app-update.yml` and the installer `.blockmap`, which must be published with the release for automatic updates.
+- Added `electron-updater` (MIT) and its transitive dependencies to the packaged app; the third-party notices were updated.
+- Validation: 205/205 automated app tests, including the new format guards, the automatic-update preference and the updater availability/notes/error helpers.
+- Release assets: `Orbe-Studio-1.0.0-win-x64.zip` (161,331,463 bytes, SHA-256 `151DC64ABF2B17DB4EEB97D3BF9B5F200CE93D468CC2D42A1AB4B8C57F596716`), `Orbe-Studio-Setup-1.0.0-win-x64.exe` (122,740,947 bytes, SHA-256 `1E38A2927B711C40E1D71EA39E988605DA057A7BD85558EEBCAD4D8D79D006FB`), `latest.yml` (367 bytes, SHA-256 `9FB52A76A9C389CE6721C59AE69A7EC69B70882FFE719F4F64CF80A9E817D541`) and `Orbe-Studio-Setup-1.0.0-win-x64.exe.blockmap` (129,961 bytes, SHA-256 `117F42475C614351DBF2B7EE4C04D00F1985334910EA18F0C8261AEA7BF23FEA`). `SHA256SUMS.txt` lists all four.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.19.0 — 2026-12-05
 
 - Added **Viewer 2.0** on the 3D Models page: a **keyframe timeline** with a draggable playhead, current time and duration, replacing the old standalone scrub bar.
