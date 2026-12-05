@@ -1,5 +1,21 @@
 # Changelog
 
+## Orbe Studio 0.19.0 — 2026-12-05
+
+- Added **Viewer 2.0** on the 3D Models page: a **keyframe timeline** with a draggable playhead, current time and duration, replacing the old standalone scrub bar.
+- Added a **bone hierarchy** tree. Roots, children and orphan bones are listed; clicking a bone centers the camera on it, including bones without geometry (world position fallback).
+- Added a **Minecraft ruler**: ground lines, adaptive ticks and labels in model units. In `.bbmodel`, 1 unit = 1 block; the ruler follows the model size and can be toggled.
+- Added **transparent PNG** capture: the toolbar toggle hides the grid and ruler, clears the background to alpha 0 and saves `*-transparente.png`.
+- Added **turntable export** in WebM (MediaRecorder, VP9/VP8 when available) or GIF (`gifenc` 1.0.3, 10 fps, per-frame palette), with 3/5/8 s duration and 360/540/720 px size (GIF capped at 540 px). The current animation is recorded and the camera is restored afterwards.
+- Added **side-by-side comparison**: open a second `.bbmodel`/`.glb/.gltf` next to the first, align both on the ground, synchronize the selected animation and compare format, dimensions, triangles, bones and meshes. Removing the comparison restores the scene and framing.
+- Fixed `collectKeyframes` for typed arrays: GLTFLoader supplies `Float32Array` times, so the timeline previously showed no markers for `.glb/.gltf` animations.
+- Added `gifenc` 1.0.3 (MIT) to the viewer bundle and `THIRD-PARTY-NOTICES.txt`.
+- Allowed `blob:` in `media-src` so locally generated videos can be previewed without loosening script or connection rules.
+- Added the new viewer strings to English, Spanish and Russian; the i18n checker now scans `app.js` and `viewer.js`.
+- Validation: 197/197 app tests, including 5 new pure-helper tests and i18n coverage. Real UI on an isolated gateway: a skinned GLB with two bones and an animation showed the timeline at 0/50/100%, the `Root → Arm` tree, bone camera focus and a transparent PNG with alpha 0 at the corner and an opaque center; turntable produced a 562,792-byte WebM and a valid 360×360 `GIF89a` of 129,032 bytes; comparison with a second GLB aligned both models, synchronized the animation and listed both stats, and removal restored the scene; a `.bbmodel` with groups and animation showed `Root → Arm`, 49 keyframes, 12 triangles and the block ruler. Console clean.
+- `Orbe-Studio-0.19.0-win-x64.zip`: 160,574,276 bytes, SHA-256 `37DCC564CE4FEAE06E70BD796674ADF287E0FFE51435793707C4FCDDA40F0B21`. `Orbe-Studio-Setup-0.19.0-win-x64.exe`: 122,542,954 bytes, SHA-256 `A94C6178FC3FB64CCDDB9CC5910685B489632D4FEE5BF467BC114B3123A76546`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.18.0 — 2026-12-05
 
 - Added the **Ollama manager** on the Models page: status, version, ownership, disk usage and free space, with **Start Ollama** / **Stop Ollama** for the process the app itself launched. An externally started Ollama is explained instead of being killed.
