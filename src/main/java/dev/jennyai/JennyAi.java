@@ -999,7 +999,7 @@ public class JennyAi implements ModInitializer {
                             + name + " e não fale como Jenny.";
                     JennyLang lang = languageFor(sender);
                     npcId = p2.spawn(name, name, description, spawnPrompt(characterId, lang),
-                            cfg.voiceId, spawnCommands(characterId));
+                            effectiveVoiceId(), spawnCommands(characterId));
                     entityToNpc.put(jennyId, npcId);
                     npcToEntity.put(npcId, jennyId);
                     npcLanguages.put(npcId, lang);
@@ -1183,13 +1183,23 @@ public class JennyAi implements ModInitializer {
         });
     }
 
+    /**
+     * O Orbe Studio usa "orbe" como pedido de voz local: o gateway ignora o
+     * identificador e escolhe a melhor voz feminina pt-BR do Windows. Quando o
+     * campo está vazio (padrão antigo), o mod fica sem pedir TTS; por isso o
+     * vazio agora significa "orbe". Quem configurou outra voz continua com ela.
+     */
+    private String effectiveVoiceId() {
+        String id = cfg.voiceId == null ? "" : cfg.voiceId.trim();
+        return id.isEmpty() ? "orbe" : id;
+    }
+
     private void requestVoice(String npcId, String spokenText, byte[] audio) {
+        String voiceId = effectiveVoiceId();
         if (server == null || !npcToEntity.containsKey(npcId) || !cfg.enableVoice
-                || spokenText == null || spokenText.isBlank()
-                || cfg.voiceId == null || cfg.voiceId.isBlank()) {
+                || spokenText == null || spokenText.isBlank()) {
             if (cfg.debug) LOG.info("[jennyai] voz não enfileirada (npc={}, habilitada={}, temTexto={}, voiceId={}).",
-                    npcId, cfg.enableVoice, spokenText != null && !spokenText.isBlank(),
-                    cfg.voiceId != null && !cfg.voiceId.isBlank());
+                    npcId, cfg.enableVoice, spokenText != null && !spokenText.isBlank(), voiceId);
             return;
         }
         if (cfg.debug) LOG.info("[jennyai] voz enfileirada para NPC {} (áudio no stream={}).",
@@ -1204,7 +1214,7 @@ public class JennyAi implements ModInitializer {
                 if (output == null) {
                     if (cfg.debug) LOG.info("[jennyai] stream sem áudio para {}; solicitando TTS separado.", npcId);
                     long ttsStartedAt = System.currentTimeMillis();
-                    output = p2.speak(spokenText, cfg.voiceId);
+                    output = p2.speak(spokenText, voiceId);
                     if (cfg.debug) LOG.info("[jennyai] TTS terminou em {} ms para {} (audio={}).",
                             System.currentTimeMillis() - ttsStartedAt, npcId, output != null && output.length > 0);
                 }

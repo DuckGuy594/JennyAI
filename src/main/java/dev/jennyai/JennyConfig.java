@@ -54,7 +54,8 @@ public final class JennyConfig {
     public String gameKey = "";
     public String girlId = "jenny";          // valor do campo MasterGirlID
     public String displayName = "Jenny";
-    public String voiceId = "";
+    // "orbe" pede a voz local do Orbe Studio; vazio também cai em "orbe".
+    public String voiceId = "orbe";
     public boolean enableVoice = true;
     public int hearingRadius = 16;           // blocos
     public double autonomyRadius = 24.0;     // raio do primeiro encontro
