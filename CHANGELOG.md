@@ -1,5 +1,19 @@
 # Changelog
 
+## Orbe Studio 0.18.0 — 2026-12-05
+
+- Added the **Ollama manager** on the Models page: status, version, ownership, disk usage and free space, with **Start Ollama** / **Stop Ollama** for the process the app itself launched. An externally started Ollama is explained instead of being killed.
+- Added model **download with live progress** through local Ollama (`POST /api/ollama/pull`, NDJSON): percentage, bytes, status and **Cancel**. Re-running a cancelled pull resumes missing layers; concurrent pulls return HTTP 409.
+- Added model **removal** with confirmation and a usage warning, **Unload** for models currently in memory (`/api/ps`), and **Benchmark** with 1–3 runs reporting load, prompt, generation, total time and tokens/s.
+- Added a global **`keep_alive`** setting (preset, unload when done, 5/10/30 minutes, 1 hour, forever). Empty keeps the preset value; `0` unloads immediately; `-1` keeps the model loaded.
+- Fixed numeric `keep_alive`: Ollama rejects `"-1"` as a string with `time: missing unit in duration "-1"`; the gateway now sends `-1` and `0` as numbers and durations as strings.
+- The Library now offers **Download** for models that are not installed, using the same local Ollama pull flow.
+- System language on first run: new installs default to **Automatic (system)**, mapping the base language (`pt` → pt-BR, `en` → English, `es` → Spanish, `ru` → Russian) with English fallback. Explicit choices and existing installations keep their saved language.
+- Translation audit: added the new manager, benchmark and keep-alive strings plus the missing `modelo disponível` plural unit to English, Spanish and Russian; the checker now validates every singular used by `countText`/`plural`.
+- Validation: 192/192 app tests, including 11 Ollama manager tests and API route coverage. Real Ollama 0.40.19: status/disk, benchmark (12.4 tokens/s average on `qwen2.5:1.5b`), a 398 MB download of `qwen2.5:0.5b`, cancel without a partial model, removal, unload, managed start/stop, and a real chat with `keep_alive: -1` (expiry in 2319). UI checked in English, Spanish and Russian with a clean console. The 0.18.0 installer updated the existing per-user 0.17.1 install in place, preserved `%APPDATA%\Orbe Studio` byte for byte (including all six profiles and the saved language), recreated the Desktop and Start Menu shortcuts, and the installed app answered `/health` 0.18.0 with the manager card online.
+- `Orbe-Studio-0.18.0-win-x64.zip`: 160,501,186 bytes, SHA-256 `F24ADA3FD309F659533A48A9497E4575CF114F43629F83B3C01DF4CDCBBBCA5A`. `Orbe-Studio-Setup-0.18.0-win-x64.exe`: 122,515,963 bytes, SHA-256 `32C8041E95C9968DC4678221890F8B87B0336E46518B24D8F9C91C37CEF4062C`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.17.1 — 2026-12-04
 
 - Fixed the Ollama filler heuristic: a reply that is only "Então vamos lá..." (or "Vamos lá...") is now treated as filler when the player asks for content, so the adapter retries once with a targeted nudge instead of accepting the transition line.
