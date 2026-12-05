@@ -110,7 +110,9 @@ Smoke local em 2026-12-05, no código posterior à 1.0.4 e com dados temporário
 - [x] Interface em servidor local: o pacote `Luna` apareceu no seletor, o aviso **“Os criadores são responsáveis pelo que publicam.”** e as três declarações foram exibidos; um envio de teste foi preparado (HTTP 201).
 - [x] Downloads reais do `.orbe` (743 bytes) e do JSON (1.179 bytes) concluíram com HTTP 200; o texto da issue foi copiado, o link abriu o formulário com o título preenchido, o envio foi excluído (HTTP 200) e o histórico voltou a zero.
 - [x] pt-BR, en, es e ru carregaram a página com o aviso, as declarações e o formulário traduzidos, sem erros de console.
-- [ ] Pendente: smoke no pacote portátil/instalador e curadoria real de um envio. Nada foi publicado.
+- [x] Candidato portátil gerado fora de `dist/` e executado com `%APPDATA%` e dados temporários: `/health` respondeu 1.0.4, `/api/community` respondeu schema 1, o aviso e as três declarações apareceram, um envio respondeu HTTP 201, os downloads do `.orbe` e do JSON responderam HTTP 200, a exclusão respondeu HTTP 200 e não houve erro de console. ZIP de 161.505.106 bytes, SHA-256 `363F76C0788327D2D10F5E8F5281DC20B55AAB73E9D2D80AD417A96AC79BB6B9`; não publicado.
+- [x] Os artefatos publicados da 1.0.4 foram preservados em `work/artifacts/orbe-studio-1.0.4-published/` antes do build; ZIP e instalador mantiveram os hashes publicados.
+- [ ] Pendente: curadoria real de um envio e smoke no instalador NSIS. Nada foi publicado.
 
 ## Registro
 
