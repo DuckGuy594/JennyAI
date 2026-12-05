@@ -1,5 +1,13 @@
 # Changelog
 
+## Orbe Studio 0.17.1 — 2026-12-04
+
+- Fixed the Ollama filler heuristic: a reply that is only "Então vamos lá..." (or "Vamos lá...") is now treated as filler when the player asks for content, so the adapter retries once with a targeted nudge instead of accepting the transition line.
+- Added a regression test based on the real `qwen2.5:1.5b` story turn: the first reply is filler, the second is substantive, and the adapter must return the second one.
+- Validation: 171/171 app tests. Real Ollama (`qwen2.5:1.5b`) story turn on an isolated gateway produced a substantive reply; the exact filler was not accepted. UI validation on the real gateway covered streaming, stop, regenerate, comparison, inspector and copy with a clean console. Portable ZIP 0.17.1 smoke on an isolated data folder and port 4409 confirmed `/health` 0.17.1, `/ui/`, `start/delta/done` streaming, inspector, regeneration and comparison rejection outside Ollama; the packaged app also answered a real Ollama story turn. The installer updated the existing per-user 0.17.0 install in place, preserved `%APPDATA%\Orbe Studio` and all six profiles, recreated the Desktop shortcut and answered `/health` 0.17.1 in Ollama mode.
+- `Orbe-Studio-0.17.1-win-x64.zip`: 160,477,294 bytes, SHA-256 `9CCAB1701D5457829C73474B5DECE79ABDF4A5AEB99C7C667AE0BB06498AC378`. `Orbe-Studio-Setup-0.17.1-win-x64.exe`: 122,499,852 bytes, SHA-256 `F5029944C9BA428FD5C959C512DB1AE8AB456554C50CF21F4A63297E8CA04A77`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.17.0 — 2026-12-04
 
 - Added **Chat console 2.0**: replies stream into the test chat as the model generates, with a blinking caret and a **Stop** button that cancels the request without saving a partial reply.
