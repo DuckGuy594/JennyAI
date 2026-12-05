@@ -1,5 +1,19 @@
 # Changelog
 
+## Orbe Studio 0.16.0 — 2026-12-04
+
+- Added a **studio health checklist** to the Overview: gateway, active backend, default model, last addon call and automatic backup, each with a direct action and a ready-count badge.
+- Added **Test connection**, which makes a real call to the active backend and shows provider, model, latency and error; in test mode it confirms the local protocol.
+- Added a **live addon card** showing the last route, game, relative time and total calls received since the gateway started, refreshed every 12 seconds. Tracking is in memory only and covers `responses`, `spawn`, `chat`, `kill` and `tts`.
+- Added **manual update checks** (`GET /api/update-check`): the local gateway reads the latest GitHub release with a 10-minute cache and extracts the app version from the release name/body. Nothing is downloaded or installed, and the request only happens when the user clicks.
+- Added a **command palette** (`Ctrl+K` or the titlebar search button) for pages and actions, with arrow/Enter/Esc navigation.
+- Added a **logs modal** with up to 300 events, filter by info/warn/error, copy and `.txt` download; `/api/logs` accepts `limit` 1–500 and returns `total`.
+- Added a redacted **support bundle** (`GET /api/support`) with version, client state, diagnostics and recent logs; keys and user paths are removed.
+- All new strings are translated into English, Spanish and Russian, with key-parity tests.
+- Validation: 151/151 app tests; UI exercised in a browser with the real gateway (health checklist, connection test, live addon update after a spawn, log filter, palette navigation, update check, light/dark theme, clean console); portable ZIP smoke on an isolated data directory and port 4402 (`/health` 0.16.0, `/ui/` with the palette, connection test ok, support bundle 200, port released); installer silently installed and uninstalled while preserving `%APPDATA%\Orbe Studio`.
+- `Orbe-Studio-0.16.0-win-x64.zip`: 160,455,824 bytes, SHA-256 `BA546B46103DFB0D363CB97749555AB0EDC69B91C5D34994BBB20D47F1421186`. `Orbe-Studio-Setup-0.16.0-win-x64.exe`: 122,480,983 bytes, SHA-256 `12F8264FE442B767211BF6F81721B95D4FFCE3AB4EF04BF5C515CD0FB3385DDF`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## 2.2.2 — 2026-12-04
 
 - Made the in-game unreachable message name the configured backend. When `baseUrl` points to Orbe Studio (anything that is not Player2 or port `4315`), the addon now says “O Orbe Studio não está ligado”; when it points to Player2, the Player2 wording is kept. The message uses a `%s` placeholder in all 11 language files, and a regression test covers both backends.
