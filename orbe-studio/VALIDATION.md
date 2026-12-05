@@ -106,7 +106,7 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
 | 1.0.3 | 2026-12-05 | 11 x64 | ok | 1.0.2 → 1.0.3 ok | ok (15/15 no pacote) | ok (15/15 no pacote) | pendente | 226/226 testes; instalado e portátil 15/15; auto-update real preservou 6 perfis, pt_br, 4 backups e autoUpdate; bandeja e saída limpa (código 0) |
-| 1.0.4 | 2026-12-05 | 11 x64 | ok | 1.0.3 → 1.0.4 pendente | ok (10/10 focado) | ok (10/10 focado) | pendente | 226/226 testes; correção do aviso do catálogo em 4 idiomas |
+| 1.0.4 | 2026-12-05 | 11 x64 | ok | 1.0.3 → 1.0.4 ok | ok (10/10 focado) | ok (10/10 focado) | pendente | 226/226 testes; correção do aviso do catálogo em 4 idiomas; auto-update real preservou 6 perfis, pt_br, 4 backups, autoUpdate, segredo, atalho e estado sem token; 17/17 checagens |
 
 Artefatos da 1.0.3:
 
@@ -123,6 +123,8 @@ Artefatos da 1.0.4:
 - `Orbe-Studio-Setup-1.0.4-win-x64.exe`: 122.870.088 bytes, SHA-256 `D292AD9E67C5C4ADDD7C75BC3EB4F20AED5A9681D02A36E6D5DDA9186087CD67`.
 - `latest.yml`: 367 bytes, SHA-256 `94A51ACE505964633CE03D53A5F405BC3BA5E8897122F6CEBF89CFDFBB5294A1`; o SHA-512 confere com o instalador.
 - `Orbe-Studio-Setup-1.0.4-win-x64.exe.blockmap`: 129.922 bytes, SHA-256 `69DB62F28775429B0113C640316B2D3AA65F053645C2F7658D9B7F72E150397F`.
+
+Atualização real 1.0.3 → 1.0.4: o updater encontrou a 1.0.4, baixou a atualização diferencial (1.752.722 bytes), instalou pelo mesmo IPC do botão e reabriu a 1.0.4 respondendo `/health`. A verificação pós-update passou 17/17: o texto “Baixe um JSON…” aparece na UI e o antigo não; os 6 perfis, `pt_br`, `autoUpdate`, os 4 backups (nomes e hashes), `secrets.json`, o atalho da área de trabalho e o estado sem token foram preservados; apenas `savedAt` do `profiles.json` mudou. O `updater-state.json` passou a reportar `currentVersion` 1.0.4.
 
 ## Limitações conhecidas
 
