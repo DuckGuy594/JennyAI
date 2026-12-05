@@ -1,5 +1,21 @@
 # Changelog
 
+## Orbe Studio 0.17.0 — 2026-12-04
+
+- Added **Chat console 2.0**: replies stream into the test chat as the model generates, with a blinking caret and a **Stop** button that cancels the request without saving a partial reply.
+- Added **Regenerate** in the chat header and on the last test message. The previous reply stays visible until the new one succeeds; interrupted turns can be completed without duplicating the player message.
+- Added **Copy** on every message and on comparison results, plus a toast confirmation.
+- Added a **prompt/tools inspector** showing the system prompt, messages that would be sent, available tools and model/preset settings without calling the model. It can copy the prompt or the full JSON.
+- Added **model comparison** for Ollama: up to four installed models answer the same message and history one at a time, side by side, with latency, tokens and copy buttons. Comparison results are not written to history.
+- New app-only routes: `POST /api/test-chat/stream` (NDJSON `start`/`delta`/`done`/`error`), `/api/test-chat/regenerate`, `/api/test-chat/compare` and `/api/test-chat/inspect`. The existing `/api/test-chat` JSON route still works.
+- Streaming adapters: Ollama `/api/chat` with `stream: true`, OpenAI-compatible SSE and Gemini `streamGenerateContent?alt=sse`. Partial JSON is reduced to the `message` text; the final `done` event replaces the preview with the normalized reply.
+- Test-chat history now keeps `source: "test"` so regeneration is offered only for test turns and still never contaminates the in-game context.
+- Added 31 translated strings in English, Spanish and Russian, plus streaming, message-action, inspector and comparison styles.
+- Validation: 170/170 app tests, including NDJSON streaming, client abort, regeneration without duplication, comparison in Ollama mode and rejection outside it, inspector without a model call, partial-JSON extraction, OpenAI/Gemini SSE and translation parity. Browser validation covered streaming, stop (partial discarded, user turn kept), regenerating an interrupted turn, copy, inspector and two-model comparison on an isolated fake Ollama gateway, with a clean console.
+- Portable ZIP smoke on an isolated data directory and port 4406 confirmed `/health` 0.17.0, `/ui/`, NDJSON streaming (`start,delta,done`), inspector, regeneration and comparison rejection outside Ollama; the port was released on exit. Installer silently installed on port 4407, answered `/health` 0.17.0, repeated the same API smoke, and uninstalled while preserving `%APPDATA%\Orbe Studio`.
+- `Orbe-Studio-0.17.0-win-x64.zip`: 160,476,885 bytes, SHA-256 `FA5E7B102E4B5D5FD4D006DD324223850B5C7DDFF601331272754D990707E565`. `Orbe-Studio-Setup-0.17.0-win-x64.exe`: 122,499,379 bytes, SHA-256 `AA50A09C14E79EF5B54D4FD12EDB944C7A47D8E3148868F16F890287E9635881`.
+- The addon remains **2.2.2**; the JAR is unchanged and not reuploaded. No gameplay, relationship, consent, scene, animation or backend-contract changes. The 2.2.2 release and its assets are preserved.
+
 ## Orbe Studio 0.16.1 — 2026-12-04
 
 - Added **Backup 2.0**: restore preview before applying, automatic-backup list, local `.json` file picker and an **Open backup folder** action.
