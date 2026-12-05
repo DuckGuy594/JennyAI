@@ -21,6 +21,15 @@ Please include:
 - whether a `gameKey`, token or personal data was exposed;
 - relevant `[jennyai]` log lines with keys, paths and personal data removed.
 
+## Repository protections
+
+- Dependabot alerts and security updates are enabled.
+- CodeQL default setup scans GitHub Actions, JavaScript/TypeScript and Java/Kotlin on pushes and pull requests to `main`, plus a weekly schedule.
+- `main` blocks force pushes and deletion. The `build` and `test-and-build` checks run on every push and pull request.
+- Release tags are protected against deletion and force updates.
+- Workflows may use GitHub-owned actions plus the SHA-pinned `gradle/actions` and SignPath actions. Every action is pinned by commit SHA.
+- The SignPath workflow runs in the `signpath` environment with a required reviewer.
+
 ## API keys and configuration
 
 Jenny AI reads `gameKey` from `config/jennyai.json` at runtime. The key is never bundled in the JAR or committed to the repository.
