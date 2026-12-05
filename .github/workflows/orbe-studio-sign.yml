@@ -5,7 +5,8 @@
 # commit ou na tag da release. A release em si continua sendo publicada pelo
 # maintainer depois de conferir o instalador assinado.
 #
-# Secrets:
+# Secrets (preferencialmente como environment secret do environment "signpath",
+# que exige aprovação manual antes do job rodar):
 #   SIGNPATH_API_TOKEN
 # Variables (opcionais; os padrões estão abaixo):
 #   SIGNPATH_ORGANIZATION_ID
@@ -34,18 +35,19 @@ concurrency:
 jobs:
   build-and-sign:
     runs-on: windows-latest
+    environment: signpath
     defaults:
       run:
         working-directory: orbe-studio
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref || github.ref }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -81,7 +83,7 @@ jobs:
 
       - name: Upload unsigned installer
         id: upload-unsigned
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: orbe-studio-unsigned-${{ steps.package.outputs.version }}
           path: orbe-studio/unsigned/*.exe
@@ -89,7 +91,7 @@ jobs:
           retention-days: 7
 
       - name: Submit signing request to SignPath
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -118,7 +120,7 @@ jobs:
             Format-List Status, StatusMessage, SignerCertificate
 
       - name: Upload signed release assets
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: orbe-studio-signed-${{ steps.package.outputs.version }}
           path: |
