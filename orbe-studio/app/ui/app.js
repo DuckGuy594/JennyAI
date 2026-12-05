@@ -75,6 +75,12 @@ const state = {
   toolsMeta: null,
   toolsStats: null,
   toolsError: "",
+  community: [],
+  communityMeta: null,
+  communityStats: null,
+  communityError: "",
+  communityPack: "",
+  communityNotes: "",
   chatProfile: localStorage.getItem("jenny.chatProfile") || "jenny",
   powerAgent: localStorage.getItem("jenny.powerAgent") || "jenny",
   chatMessages: new Map(),
@@ -131,6 +137,7 @@ const icon = {
   warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.5v.1"/></svg>`,
   cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>`,
   external: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.7-7 10-4-2.3-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>`,
   box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>`,
   plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>`,
@@ -3707,6 +3714,314 @@ async function reloadTools() {
   render();
 }
 
+/* ------------------------------- Comunidade ------------------------------- */
+
+const COMMUNITY_ISSUE_TEMPLATE = "https://github.com/DuckGuy594/JennyAI/issues/new?template=orbe-tools-submission.yml";
+
+function communitySelectedPack() {
+  const packs = state.packs ?? [];
+  return packs.find((pack) => pack.id === state.communityPack) ?? packs[0] ?? null;
+}
+
+function communityPackPreviewHtml(pack) {
+  if (!pack) return "";
+  return `
+    <div class="community-pack-preview">
+      <div class="community-pack-preview-head">
+        <div>
+          <strong>${esc(pack.name)}</strong>
+          <span>${esc(t("por {author}", { author: pack.author }))} · v${esc(pack.version)}</span>
+        </div>
+        <span class="badge">${esc(packKindLabel(pack.kind))}</span>
+      </div>
+      ${pack.description ? `<p>${esc(pack.description)}</p>` : ""}
+      <div class="kv-list">
+        <div class="kv"><span>${t("Licença")}</span><span>${esc(pack.license || t("Não informada"))}</span></div>
+        <div class="kv"><span>${t("Idioma")}</span><span>${esc(packLanguageLabel(pack.language))}</span></div>
+        <div class="kv"><span>${t("Conteúdo")}</span><span>${packCountsHtml(pack.counts)}</span></div>
+      </div>
+      ${packTagsHtml(pack.tags, 6)}
+    </div>`;
+}
+
+function communityDeclarationHtml(name, title, description) {
+  return `
+    <label class="community-declaration">
+      <input type="checkbox" name="${esc(name)}" required>
+      <span>
+        <strong>${esc(title)}</strong>
+        <small>${esc(description)}</small>
+      </span>
+    </label>`;
+}
+
+function communityIssueUrl(submission) {
+  const title = `[Pack]: ${submission.pack.name} v${submission.pack.version}`;
+  return `${COMMUNITY_ISSUE_TEMPLATE}&title=${encodeURIComponent(title)}`;
+}
+
+function communityFileBase(submission) {
+  const base = `${submission.pack.id}-v${submission.pack.version}`
+    .replace(/[^a-z0-9._-]+/gi, "-")
+    .replace(/^[-.]+|[-.]+$/g, "");
+  return base || "orbe-pack";
+}
+
+function communitySubmissionText(submission) {
+  const counts = submission.pack.counts ?? {};
+  const content = [
+    [counts.personas ?? 0, "persona", "personas"],
+    [counts.prompts ?? 0, "prompt", "prompts"],
+    [counts.skills ?? 0, "skill", "skills"],
+    [counts.presets ?? 0, "preset", "presets"]
+  ]
+    .filter(([count]) => count > 0)
+    .map(([count, one, many]) => countText(count, one, many))
+    .join(", ");
+  return [
+    "Orbe Tools submission",
+    `Pack: ${submission.pack.name}`,
+    `Version: ${submission.pack.version}`,
+    `Author: ${submission.pack.author}`,
+    `License: ${submission.pack.license}`,
+    `Language: ${submission.pack.language}`,
+    `Kind: ${submission.pack.kind}`,
+    `Tags: ${(submission.pack.tags ?? []).join(", ")}`,
+    `Content: ${content || "none"}`,
+    `Submission: ${submission.id}`,
+    "",
+    "Curation notes:",
+    submission.notes,
+    "",
+    "Declarations:",
+    "- The content is mine or I have permission to share it: yes",
+    "- I take responsibility for what I publish: yes",
+    "- SFW, with no personal data, keys or conversations: yes",
+    "",
+    `Attach the .orbe file (${communityFileBase(submission)}.orbe) to this issue.`
+  ].join("\n");
+}
+
+function communitySubmissionCardHtml(submission) {
+  return `
+    <article class="community-submission">
+      <div class="community-submission-icon">${icon.box}</div>
+      <div class="community-submission-main">
+        <div class="community-submission-title">
+          <strong>${esc(submission.pack.name)}</strong>
+          <span class="badge">v${esc(submission.pack.version)}</span>
+          <span class="badge success">${t("Preparado")}</span>
+        </div>
+        <span class="community-submission-meta">${esc(t("por {author}", { author: submission.pack.author }))} · ${esc(packLanguageLabel(submission.pack.language))} · ${esc(formatDateTime(submission.createdAt))}</span>
+        <p class="community-submission-notes">${esc(submission.notes)}</p>
+        <div class="pack-counts">${packCountsHtml(submission.pack.counts)}</div>
+      </div>
+      <div class="community-submission-actions">
+        <button class="btn ghost small" data-action="community-download" data-kind="pack" data-submission="${esc(submission.id)}">${icon.download} ${t("Baixar .orbe")}</button>
+        <button class="btn ghost small" data-action="community-download" data-kind="json" data-submission="${esc(submission.id)}">${icon.download} ${t("Baixar JSON")}</button>
+        <button class="btn subtle small" data-action="community-copy" data-submission="${esc(submission.id)}">${icon.copy} ${t("Copiar texto")}</button>
+        <a class="btn primary small" href="${esc(communityIssueUrl(submission))}" target="_blank" rel="noreferrer">${icon.external} ${t("Abrir issue")}</a>
+        <button class="icon-btn danger-icon" data-action="community-delete" data-submission="${esc(submission.id)}" title="${t("Excluir envio")}" aria-label="${esc(t("Excluir envio"))}">${icon.trash}</button>
+      </div>
+    </article>`;
+}
+
+function renderCommunity() {
+  const packs = state.packs ?? [];
+  const selected = communitySelectedPack();
+  const submissions = state.community ?? [];
+  const notes = state.communityMeta?.notes ?? { min: 20, max: 1200 };
+  const noticeVersion = state.communityMeta?.noticeVersion ?? 1;
+  const limit = state.communityStats?.limit ?? 40;
+  const form = packs.length
+    ? `
+      <form data-form="community-submit" class="stack community-form">
+        <label class="field">
+          <span>${t("Pacote")}</span>
+          <select name="packId" data-change="community-pack">
+            ${packs.map((pack) => `<option value="${esc(pack.id)}" ${pack.id === selected?.id ? "selected" : ""}>${esc(pack.name)} · v${esc(pack.version)}</option>`).join("")}
+          </select>
+        </label>
+        ${communityPackPreviewHtml(selected)}
+        <label class="field">
+          <span>${t("Notas para a curadoria")}</span>
+          <textarea name="notes" required minlength="${notes.min}" maxlength="${notes.max}" placeholder="${esc(t("Explique o que o pacote contém, para quem ele é e qual é a licença."))}">${esc(state.communityNotes)}</textarea>
+          <small class="hint">${t("Mínimo de {count} caracteres.", { count: notes.min })}</small>
+        </label>
+        <div class="community-declarations">
+          <span class="field-label">${t("Declarações obrigatórias")}</span>
+          ${communityDeclarationHtml("ownership", t("O conteúdo é meu ou tenho permissão para compartilhá-lo."), t("A curadoria pode recusar conteúdo sem licença clara."))}
+          ${communityDeclarationHtml("responsibility", t("Assumo responsabilidade pelo que publico."), t("O envio é público e leva seu nome de autor no pacote."))}
+          ${communityDeclarationHtml("sfw", t("O envio é SFW e não contém dados pessoais, chaves ou conversas."), t("Não inclua logs, caminhos do seu PC, tokens ou conteúdo adulto."))}
+        </div>
+        <input type="hidden" name="noticeVersion" value="${esc(noticeVersion)}">
+        <div class="community-form-actions">
+          <button class="btn primary" type="submit">${icon.upload} ${t("Preparar envio local")}</button>
+          <span class="hint">${t("Nada é enviado até você abrir a issue e anexar o .orbe.")}</span>
+        </div>
+      </form>`
+    : `
+      <div class="empty-state creator-empty">
+        <div class="model-icon">${icon.box}</div>
+        <strong>${t("Nenhum pacote instalado ainda.")}</strong>
+        <p>${t("Crie ou importe um .orbe no Criador.")}</p>
+        <div class="empty-actions">
+          <button class="btn ghost" data-action="navigate" data-page="creator">${icon.box} ${t("Abrir Criador")}</button>
+        </div>
+      </div>`;
+
+  return `
+    ${pageHead("Comunidade", t("Publicação da comunidade"), t("Prepare um pacote .orbe instalado para a curadoria. Gratuito, sem conta e sem checkout."), `
+      <button class="btn ghost" data-action="refresh">${icon.refresh} ${t("Atualizar")}</button>
+      <button class="btn primary" data-action="navigate" data-page="creator">${icon.box} ${t("Abrir Criador")}</button>
+    `)}
+    ${state.communityError
+      ? `<div class="hint-box warn"><strong>${t("Não consegui carregar os envios da comunidade.")}</strong> ${esc(state.communityError)}</div>`
+      : ""}
+    <div class="community-layout">
+      <section class="card community-builder">
+        <div class="card-head">
+          <div>
+            <h2>${t("Preparar envio")}</h2>
+            <p>${t("Escolha um pacote da sua biblioteca, escreva notas para a curadoria e confirme as declarações.")}</p>
+          </div>
+          <span class="badge accent">${t("Curadoria manual")}</span>
+        </div>
+        <div class="hint-box warn community-responsibility">
+          <strong>${t("Os criadores são responsáveis pelo que publicam.")}</strong>
+          <p>${t("Envie apenas conteúdo SFW. Não inclua dados pessoais, chaves de API, conversas ou arquivos de log.")}</p>
+        </div>
+        ${form}
+      </section>
+      <aside class="card community-notice">
+        <div class="model-icon">${icon.shield}</div>
+        <h2>${t("Antes de enviar")}</h2>
+        <ul class="community-rules">
+          <li>${t("O envio é local: nada é publicado automaticamente. Você baixa os arquivos e abre uma issue pública no GitHub.")}</li>
+          <li>${t("Envios só entram no catálogo depois de curadoria manual.")}</li>
+          <li>${t("Sem conta, sem pagamento e sem upload automático.")}</li>
+        </ul>
+        <a class="btn ghost small" href="${COMMUNITY_ISSUE_TEMPLATE}" target="_blank" rel="noreferrer">${icon.external} ${t("Modelo de envio no GitHub")}</a>
+      </aside>
+    </div>
+    <section class="community-submissions">
+      <div class="community-submissions-head">
+        <div>
+          <h2>${t("Envios preparados")}</h2>
+          <p>${t("Arquivos locais neste computador. Limite de {limit} envios preparados.", { limit })}</p>
+        </div>
+        <span class="badge">${formatNumber(submissions.length)} ${t("preparados")}</span>
+      </div>
+      ${submissions.length
+        ? `<div class="community-submission-list">${submissions.map(communitySubmissionCardHtml).join("")}</div>`
+        : `<div class="empty-state card creator-empty">
+            <div class="model-icon">${icon.shield}</div>
+            <strong>${t("Nenhum envio preparado ainda.")}</strong>
+            <p>${t("Escolha um pacote acima para começar.")}</p>
+          </div>`}
+    </section>`;
+}
+
+async function reloadCommunity() {
+  const data = await api("/api/community");
+  state.community = data.submissions ?? [];
+  state.communityStats = data.stats ?? null;
+  state.communityError = "";
+  state.communityMeta = {
+    format: data.format ?? "orbe-community-submission",
+    schemaVersion: data.schemaVersion ?? 1,
+    noticeVersion: data.noticeVersion ?? 1,
+    notes: data.notes ?? { min: 20, max: 1200 }
+  };
+  const packs = state.packs ?? [];
+  if (state.communityPack && !packs.some((pack) => pack.id === state.communityPack)) {
+    state.communityPack = packs[0]?.id ?? "";
+  }
+}
+
+async function submitCommunity(form) {
+  const elements = form.elements;
+  const packId = String(elements.namedItem("packId")?.value ?? "").trim();
+  const notes = String(elements.namedItem("notes")?.value ?? "");
+  state.communityNotes = notes;
+  if (!packId) {
+    toast(t("Escolha um pacote antes de preparar o envio."), true);
+    return;
+  }
+
+  try {
+    await api("/api/community/submissions", {
+      method: "POST",
+      body: {
+        packId,
+        notes,
+        noticeVersion: Number(elements.namedItem("noticeVersion")?.value ?? 1),
+        declarations: {
+          ownership: Boolean(elements.namedItem("ownership")?.checked),
+          responsibility: Boolean(elements.namedItem("responsibility")?.checked),
+          sfw: Boolean(elements.namedItem("sfw")?.checked)
+        }
+      }
+    });
+    await reloadCommunity();
+    state.communityNotes = "";
+    render();
+    toast(t("Envio preparado. Baixe o .orbe e abra a issue para enviar à curadoria."));
+  } catch (error) {
+    toast(error.errors?.[0]?.message || error.message || t("Não consegui preparar o envio."), true);
+  }
+}
+
+async function downloadCommunityFile(submissionId, kind) {
+  const submission = (state.community ?? []).find((item) => item.id === submissionId);
+  if (!submission) return;
+  const suffix = kind === "pack" ? "pack" : "export";
+  const response = await fetch(`/api/community/submissions/${encodeURIComponent(submissionId)}/${suffix}`, {
+    headers: UI_HEADER
+  });
+  if (!response.ok) {
+    let message = `Erro HTTP ${response.status}`;
+    try {
+      message = (await response.json()).message || message;
+    } catch {
+      // mantém a mensagem padrão
+    }
+    throw new Error(message);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${communityFileBase(submission)}.${kind === "pack" ? "orbe" : "json"}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(kind === "pack" ? t("Pacote do envio baixado.") : t("Envio baixado."));
+}
+
+async function copyCommunitySubmission(submissionId) {
+  const submission = (state.community ?? []).find((item) => item.id === submissionId);
+  if (!submission) return;
+  await copyText(communitySubmissionText(submission));
+}
+
+function deleteCommunitySubmission(submissionId) {
+  const submission = (state.community ?? []).find((item) => item.id === submissionId);
+  if (!submission) return;
+  openConfirm({
+    title: t("Excluir envio preparado"),
+    message: t('O envio de "{name}" será removido deste computador. O pacote original continua na biblioteca.', { name: submission.pack.name }),
+    confirmLabel: t("Excluir envio"),
+    onConfirm: async () => {
+      await api(`/api/community/submissions/${encodeURIComponent(submissionId)}`, { method: "DELETE" });
+      await reloadCommunity();
+      render();
+      toast(t("Envio excluído."));
+    }
+  });
+}
+
 /* --------------------- Aviso 18+, backup e diagnóstico --------------------- */
 
 function ageNoticeAccepted() {
@@ -3825,6 +4140,7 @@ function openHelpModal({ firstRun = false } = {}) {
           <div><strong>${t("Criador")}</strong><span>${t("Criador: monte pacotes .orbe com personas, prompts e skills.")}</span></div>
           <div><strong>${t("Modelos 3D")}</strong><span>${t("Modelos 3D: abra .bbmodel, .glb ou .gltf e veja animações sem sair do PC.")}</span></div>
           <div><strong>Orbe Tools</strong><span>${t("Orbe Tools: catálogo offline de pacotes prontos.")}</span></div>
+          <div><strong>${t("Comunidade")}</strong><span>${t("Comunidade: prepare envios .orbe, abra a issue de curadoria e acompanhe os arquivos locais.")}</span></div>
           <div><strong>${t("Configurações")}</strong><span>${t("Configurações: voz, idioma, tema, backup automático, diagnóstico e aviso 18+.")}</span></div>
         </div>
         <h3>${t("Primeiros passos")}</h3>
@@ -6417,6 +6733,7 @@ const PAGE_TITLES = {
   creator: "Criador",
   viewer: "Modelos 3D",
   tools: "Orbe Tools",
+  community: "Comunidade",
   settings: "Configurações"
 };
 
@@ -6571,6 +6888,7 @@ function render() {
     case "creator": html = renderCreator(); break;
     case "viewer": html = renderViewerPage(); break;
     case "tools": html = renderTools(); break;
+    case "community": html = renderCommunity(); break;
     case "settings": html = renderSettings(); break;
     default: html = renderDashboard(); break;
   }
@@ -6613,16 +6931,21 @@ async function loadAll({ announce = false } = {}) {
     stats: null,
     error: error.message
   }));
+  const communityRequest = api("/api/community").catch((error) => ({
+    submissions: [],
+    error: error.message
+  }));
   const metricsRequest = api("/api/metrics").catch(() => null);
   const ttsRequest = api("/api/tts/status").catch(() => null);
   const ollamaRequest = api("/api/ollama/status").catch(() => null);
-  const [status, profilesData, modelsData, logsData, packsData, toolsData, metricsData, ttsData, ollamaData] = await Promise.all([
+  const [status, profilesData, modelsData, logsData, packsData, toolsData, communityData, metricsData, ttsData, ollamaData] = await Promise.all([
     api("/api/status"),
     api("/api/profiles"),
     api("/api/models"),
     api("/api/logs"),
     api("/api/packs"),
     toolsRequest,
+    communityRequest,
     metricsRequest,
     ttsRequest,
     ollamaRequest
@@ -6655,6 +6978,19 @@ async function loadAll({ announce = false } = {}) {
     schemaVersion: toolsData.schemaVersion ?? 1,
     updatedAt: toolsData.updatedAt ?? null
   };
+  state.community = communityData.submissions ?? [];
+  state.communityStats = communityData.stats ?? null;
+  state.communityError = communityData.error ?? "";
+  state.communityMeta = {
+    format: communityData.format ?? "orbe-community-submission",
+    schemaVersion: communityData.schemaVersion ?? 1,
+    noticeVersion: communityData.noticeVersion ?? 1,
+    notes: communityData.notes ?? { min: 20, max: 1200 }
+  };
+  if (!state.communityPack) state.communityPack = state.packs[0]?.id ?? "";
+  if (state.communityPack && !state.packs.some((pack) => pack.id === state.communityPack)) {
+    state.communityPack = state.packs[0]?.id ?? "";
+  }
 
   setLanguage(status.settings?.language ?? "auto");
   applyTheme(status.settings?.theme ?? "dark");
@@ -6952,6 +7288,15 @@ function bindEvents() {
         case "tool-details":
           openToolDetails(target.dataset.tool);
           break;
+        case "community-download":
+          await downloadCommunityFile(target.dataset.submission, target.dataset.kind);
+          break;
+        case "community-copy":
+          await copyCommunitySubmission(target.dataset.submission);
+          break;
+        case "community-delete":
+          deleteCommunitySubmission(target.dataset.submission);
+          break;
         case "confirm-pack-import":
           await importPack();
           break;
@@ -7216,6 +7561,9 @@ function bindEvents() {
       state.packFilter.query = target.value;
       applyPackFilter();
     }
+    if (target.name === "notes" && target.closest("form[data-form='community-submit']")) {
+      state.communityNotes = target.value;
+    }
   });
 
   document.addEventListener("change", async (event) => {
@@ -7307,6 +7655,14 @@ function bindEvents() {
       return;
     }
 
+    if (target.dataset.change === "community-pack") {
+      const notes = target.closest("form")?.elements?.namedItem("notes")?.value;
+      if (typeof notes === "string") state.communityNotes = notes;
+      state.communityPack = target.value;
+      render();
+      return;
+    }
+
     if (target.dataset.change === "chat-profile") {
       state.chatProfile = target.value;
       localStorage.setItem("jenny.chatProfile", state.chatProfile);
@@ -7337,6 +7693,9 @@ function bindEvents() {
           break;
         case "assign-model":
           await saveAssignModel(form);
+          break;
+        case "community-submit":
+          await submitCommunity(form);
           break;
         case "provider":
           await saveProviderForm(form);
@@ -7380,7 +7739,7 @@ function bindEvents() {
     }
 
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
-      const pages = ["dashboard", "agents", "models", "library", "power", "chat", "creator", "tools", "settings"];
+      const pages = ["dashboard", "agents", "models", "library", "power", "chat", "creator", "tools", "community", "settings"];
       const index = Number(event.key) - 1;
       if (index >= 0 && index < pages.length) {
         event.preventDefault();

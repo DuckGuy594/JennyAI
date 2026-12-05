@@ -1,0 +1,102 @@
+name: Orbe Tools pack submission
+description: Submit a .orbe pack for manual review before it enters the Orbe Tools catalog.
+title: "[Pack]: "
+labels: ["community-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Creators are responsible for what they publish.** This issue is public and permanent; post only content you own or have permission to share.
+
+        - **SFW only.** Do not post adult content, personal data, API keys, conversations, logs or local paths.
+        - **Free catalog.** There is no account, payment or automatic upload. Curation is manual and inclusion is not guaranteed.
+        - **Attach the pack.** After creating this issue, drag the `.orbe` file into a comment here. A submission without the file cannot be reviewed.
+        - You can write in Portuguese, English, Spanish or Russian.
+  - type: input
+    id: pack_name
+    attributes:
+      label: Pack name
+      placeholder: Luna
+    validations:
+      required: true
+  - type: input
+    id: pack_version
+    attributes:
+      label: Pack version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: pack_author
+    attributes:
+      label: Author name
+      description: The name shown in the pack metadata. Do not include private contact data.
+      placeholder: DuckGuy594
+    validations:
+      required: true
+  - type: dropdown
+    id: pack_language
+    attributes:
+      label: Language
+      options:
+        - Portuguese (Brazil)
+        - English
+        - Spanish
+        - Russian
+        - Multiple languages
+    validations:
+      required: true
+  - type: dropdown
+    id: pack_kind
+    attributes:
+      label: Pack kind
+      options:
+        - Mixed
+        - Persona
+        - Prompts
+        - Style
+        - Presets
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: Use an SPDX identifier when possible. The license must allow redistribution in the free catalog.
+      placeholder: CC-BY-4.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What does the pack contain, who is it for, and why should it be curated?
+      placeholder: "A Portuguese persona pack with one character, three prompts and a style skill. It is SFW and uses only original text."
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source or portfolio (optional)
+      description: A public page for the pack or its author. Do not include private contact data.
+      placeholder: https://example.com/my-pack
+  - type: checkboxes
+    id: declarations
+    attributes:
+      label: Required declarations
+      description: Every box is required. The creator is responsible for the submission.
+      options:
+        - label: The content is mine, or I have permission from the rights holder to share it under the stated license.
+          required: true
+        - label: I take responsibility for what I publish and for the accuracy of this submission.
+          required: true
+        - label: The submission is SFW and contains no personal data, API keys, conversations or private logs.
+          required: true
+  - type: textarea
+    id: attachment_check
+    attributes:
+      label: Attachment checklist
+      description: Confirm the file details before posting. Then drag the .orbe file into a comment after creating this issue.
+      placeholder: "File: luna-v1.0.0.orbe\nSHA-256 (optional): ..."
+    validations:
+      required: true

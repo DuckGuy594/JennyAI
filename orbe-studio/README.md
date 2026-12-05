@@ -26,8 +26,9 @@ Este projeto é independente e não é afiliado ao Player2, ao Pleasure Horizons
 - **Creator Studio (0.7.0):** biblioteca local de pacotes `.orbe` com personas, prompts, presets, capa e importação/exportação. O conteúdo é declarativo: nada do pacote é executado.
 - **Creator 2.0 (0.12.0):** content skills declarativas, tipo de pacote, filtros por nome/autor/tag e por tipo, e edição de skills na interface. Pacotes schema v1 continuam importáveis.
 - **Orbe Tools (0.8.0):** catálogo gratuito e curado com pacotes `.orbe` prontos. Funciona offline, não tem conta nem checkout e instala o conteúdo na biblioteca do Criador.
+- **Comunidade (próxima versão):** prepara um pacote `.orbe` instalado para a curadoria, com notas, três declarações obrigatórias, aviso de responsabilidade do criador, downloads do pacote/JSON e uma issue pública pré-preenchida. Tudo é local até o criador abrir a issue; não há conta, pagamento ou upload automático.
 - **Aplicar pacotes (0.9.0):** persona, preset, prompts e skills de um `.orbe` aplicados a um perfil com prévia, confirmação e botão de reverter. Nome, histórico, relações, cenas, animações e regras do jogo não mudam.
-- Interface com tema claro e escuro e as páginas Visão geral, Agentes, Modelos, Biblioteca, Potência, Conversa, Criador, Modelos 3D, Orbe Tools e Configurações.
+- Interface com tema claro e escuro e as páginas Visão geral, Agentes, Modelos, Biblioteca, Potência, Conversa, Criador, Modelos 3D, Orbe Tools, Comunidade e Configurações.
 - Interface em quatro idiomas: português do Brasil, inglês, espanhol e russo. O idioma fica salvo e também vale para o chat de teste.
 - **Backup e restauração (0.9.1):** perfis, histórico, configurações e pacotes em um JSON; chaves de API ficam de fora. Restaurar cria antes um backup de segurança em `data/backups`.
 - **Backup automático (0.15.0):** ativado por padrão a cada 24 horas, com 7 cópias mantidas em `data/backups` e rotação automática. As cópias nunca incluem chaves de API; o intervalo e a retenção são configuráveis, e **Fazer backup agora** cria uma cópia manual.
@@ -237,7 +238,32 @@ O catálogo inicial traz quatro pacotes: **Luna** (PT-BR), **Mira** (EN), **Nova
 }
 ```
 
-O servidor valida o manifesto, confere o id de cada pacote e ignora arquivos fora da pasta do catálogo. Nenhum pacote é baixado ou executado. Para publicar conteúdo da comunidade no futuro, a curadoria será feita antes de incluir o arquivo no catálogo.
+O servidor valida o manifesto, confere o id de cada pacote e ignora arquivos fora da pasta do catálogo. Nenhum pacote é baixado ou executado. Conteúdo da comunidade só entra no catálogo depois de curadoria manual.
+
+## Comunidade
+
+A aba **Comunidade** permite preparar um pacote `.orbe` instalado para enviar à curadoria, sem conta, pagamento ou upload automático. O criador escolhe o pacote, escreve notas para a revisão e confirma três declarações obrigatórias: autoria ou permissão para compartilhar, responsabilidade pelo que publica e conteúdo SFW sem dados pessoais, chaves ou conversas.
+
+> **Os criadores são responsáveis pelo que publicam.** O envio é público a partir do momento em que a issue é criada no GitHub. Não publique conteúdo adulto, dados pessoais, chaves de API, logs ou caminhos do seu PC.
+
+O envio fica preparado somente neste computador, em `%APPDATA%\Orbe Studio\data\community\submissions`. Para cada envio, a interface oferece:
+
+- baixar o pacote `.orbe` original para anexar à issue;
+- baixar um JSON `orbe-community-submission` schema 1 com metadados, notas, declarações e o pacote validado;
+- copiar um texto pronto para a issue;
+- abrir o formulário público `.github/ISSUE_TEMPLATE/orbe-tools-submission.yml`;
+- excluir o envio preparado.
+
+Nada é enviado ou instalado automaticamente. O formulário público usa o label `community-submission`; depois de criar a issue, anexe o arquivo `.orbe` em um comentário. A inclusão no catálogo é manual e pode ser recusada.
+
+Para revisar um envio antes de publicar:
+
+```powershell
+npm run community:check -- caminho\para\submission.json
+npm run community:check -- caminho\para\submission.json caminho\para\pacote.orbe
+```
+
+O script valida o schema, as declarações, as notas e o pacote embutido. Com o segundo argumento, confirma que o `.orbe` anexado é idêntico ao pacote do envio. O histórico de envios é local e não faz parte do backup, cujo schema 1 continua congelado.
 
 ## Modelos com Ollama
 
@@ -798,13 +824,13 @@ test/               testes com node:test
 - Cada perfil guarda um pacote aplicado por vez. Aplicar outro pacote substitui o atual, mas o snapshot para reverter continua sendo o estado anterior ao primeiro pacote. As sugestões de conversa são limitadas a 12 prompts por perfil.
 - O visualizador 3D lê `.bbmodel`, `.glb` e `.gltf`; `.blend` não é lido diretamente. A prévia não valida o modelo dentro do jogo nem substitui o Blockbench ou o Blender.
 - O backup automático só roda enquanto o app está aberto; ele não é um serviço em segundo plano. As cópias ficam na pasta de dados e não substituem uma cópia externa.
-- O catálogo Orbe Tools é curado e embutido no app; ainda não há envio pela comunidade, contas, avaliações, moderação ou marketplace. A publicação é gratuita e o conteúdo é declarativo.
+- O catálogo Orbe Tools é curado e embutido no app. A aba Comunidade prepara envios locais e abre uma issue pública; ainda não há upload automático, contas, avaliações, moderação automatizada ou marketplace. O criador é responsável pelo que publica, e a inclusão no catálogo depende de curadoria manual.
 
 ## Próximas fases
 
 - **Testes de nuvem reais:** validar de ponta a ponta Gemini e os serviços compatíveis com OpenAI quando houver chaves disponíveis; os adaptadores já estão cobertos por servidores falsos e o `/v1` do Ollama.
 - **Visualizador 2.0 (0.19):** exportação de vídeo/GIF, comparação lado a lado e validação de escala diretamente no contexto do jogo.
-- **Curadoria e envios da comunidade:** formulário de submissão e validação antes de publicar, ainda sem contas ou checkout.
+- **Curadoria e envios da comunidade:** formulário público, script de validação e fluxo local implementados; a publicação continua manual e sem contas ou checkout.
 - **Assinatura de código e atualizações automáticas (1.0):** assinar o instalador, reduzir avisos do SmartScreen e entregar atualizações com verificação de hash.
 - Testes com Ollama real e modelos variados, incluindo comparação e streaming com modelos maiores.
 - Teste real do Gemini e de outros serviços compatíveis com OpenAI (OpenRouter, Groq, DeepSeek, xAI, NVIDIA) quando houver chaves disponíveis.

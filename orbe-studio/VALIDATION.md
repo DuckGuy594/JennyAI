@@ -100,6 +100,18 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 - [ ] Visualizador 3D abre `.bbmodel`, `.glb` e `.gltf` e exporta PNG/WebM.
 - [ ] Interface em pt-BR, en, es e ru sem chaves de tradução faltando.
 
+## Comunidade (não lançado)
+
+Smoke local em 2026-12-05, no código posterior à 1.0.4 e com dados temporários em vez de `%APPDATA%\Orbe Studio`:
+
+- [x] `npm test`: 231/231; `npm audit --audit-level=high`: 0; `npm run release:check`: tudo certo para 1.0.4 (a versão ainda não foi alterada).
+- [x] `npm run community:check -- submission.json`: aceitou um envio válido; recusou notas curtas e declaração SFW ausente.
+- [x] `npm run community:check -- submission.json luna-v1.0.0.orbe`: confirmou que o `.orbe` anexado é o mesmo pacote do envio; um `.orbe` com versão diferente foi recusado.
+- [x] Interface em servidor local: o pacote `Luna` apareceu no seletor, o aviso **“Os criadores são responsáveis pelo que publicam.”** e as três declarações foram exibidos; um envio de teste foi preparado (HTTP 201).
+- [x] Downloads reais do `.orbe` (743 bytes) e do JSON (1.179 bytes) concluíram com HTTP 200; o texto da issue foi copiado, o link abriu o formulário com o título preenchido, o envio foi excluído (HTTP 200) e o histórico voltou a zero.
+- [x] pt-BR, en, es e ru carregaram a página com o aviso, as declarações e o formulário traduzidos, sem erros de console.
+- [ ] Pendente: smoke no pacote portátil/instalador e curadoria real de um envio. Nada foi publicado.
+
 ## Registro
 
 | Versão | Data | Windows | Instalação | Atualização | Portátil | Segurança | Provedores | Resultado |

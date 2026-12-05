@@ -5784,3 +5784,346 @@ kbd {
 [data-theme="light"] kbd {
   background: rgba(255, 255, 255, 0.7);
 }
+
+/* Comunidade */
+
+.community-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.community-builder .card-head {
+  margin-bottom: 14px;
+}
+
+.community-responsibility {
+  margin-bottom: 16px;
+}
+
+.community-responsibility strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #FCD34D;
+}
+
+.community-responsibility p {
+  margin: 0;
+}
+
+.community-form textarea {
+  min-height: 104px;
+}
+
+.community-pack-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.community-pack-preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.community-pack-preview-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.community-pack-preview-head strong {
+  font-size: 13px;
+}
+
+.community-pack-preview-head span:not(.badge) {
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.community-pack-preview > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.community-pack-preview .kv-list {
+  margin: 0;
+}
+
+.community-pack-preview .kv {
+  align-items: center;
+}
+
+.community-declarations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.community-declaration {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.018);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.community-declaration:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.community-declaration input {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.community-declaration > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.community-declaration strong {
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.community-declaration small {
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.community-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.community-form-actions .hint {
+  flex: 1;
+  min-width: 180px;
+}
+
+.community-notice {
+  position: sticky;
+  top: 20px;
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(227, 181, 102, 0.09), transparent 60%),
+    var(--surface);
+}
+
+.community-notice h2 {
+  margin: 8px 0 6px;
+}
+
+.community-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.community-rules li {
+  position: relative;
+  padding-left: 17px;
+}
+
+.community-rules li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(227, 181, 102, 0.11);
+}
+
+.community-submissions {
+  margin-top: 24px;
+}
+
+.community-submissions-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.community-submissions-head h2 {
+  margin: 0 0 3px;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.community-submissions-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.community-submission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.community-submission {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: start;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(23, 26, 30, 0.82), rgba(13, 15, 17, 0.9));
+}
+
+.community-submission-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(227, 181, 102, 0.18);
+  border-radius: 11px;
+  background: rgba(227, 181, 102, 0.08);
+  color: var(--accent);
+}
+
+.community-submission-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.community-submission-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.community-submission-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.community-submission-title strong {
+  font-size: 13px;
+}
+
+.community-submission-meta {
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.community-submission-notes {
+  margin: 5px 0 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.community-submission-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 430px;
+}
+
+.community-submission-actions .btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+.community-submission-actions .btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.community-submission-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 1120px) {
+  .community-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .community-notice {
+    position: static;
+  }
+
+  .community-submission {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .community-submission-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .community-submission {
+    grid-template-columns: 1fr;
+  }
+
+  .community-submission-icon {
+    display: none;
+  }
+
+  .community-submission-actions {
+    grid-column: 1;
+  }
+
+  .community-submissions-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+[data-theme="light"] .community-declaration,
+[data-theme="light"] .community-pack-preview,
+[data-theme="light"] .community-submission {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="light"] .community-responsibility strong {
+  color: #B45309;
+}

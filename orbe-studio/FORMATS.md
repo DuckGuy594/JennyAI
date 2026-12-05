@@ -57,6 +57,37 @@ Fica em `%APPDATA%\Orbe Studio\data\profiles.json`.
 - Um `schemaVersion` maior que 2 é recusado com mensagem para atualizar o
   aplicativo, em vez de importar um pacote pela metade.
 
+## Envios da comunidade — `orbe-community-submission` schema 1
+
+Ficam em `%APPDATA%\Orbe Studio\data\community\submissions\sub_<id>.json`.
+
+```json
+{
+  "format": "orbe-community-submission",
+  "schemaVersion": 1,
+  "noticeVersion": 1,
+  "id": "sub_<id>",
+  "createdAt": 1760000000000,
+  "notes": "Notas para a curadoria.",
+  "declarations": {
+    "ownership": true,
+    "responsibility": true,
+    "sfw": true
+  },
+  "pack": { "format": "orbe-pack", "schemaVersion": 2 }
+}
+```
+
+- O pacote embutido passa pelo mesmo `validatePack` da biblioteca; campos
+  desconhecidos são descartados.
+- As três declarações precisam ser `true`. O envio também registra a versão do
+  aviso de responsabilidade aceita.
+- O arquivo é local e não é enviado automaticamente. Ele **não** faz parte do
+  backup `orbe-backup` schema 1.
+- Um `schemaVersion` maior que 1 é recusado com mensagem para atualizar o app.
+- O `.orbe` oferecido para download é o pacote original, sem wrapper; o JSON de
+  envio é o arquivo descrito acima.
+
 ## Outros JSON versionados
 
 | Arquivo | Formato | Versão atual |
@@ -64,6 +95,7 @@ Fica em `%APPDATA%\Orbe Studio\data\profiles.json`.
 | Pacote de suporte | `orbe-support` | 1 |
 | Catálogo da biblioteca | `orbe-library` | 1 |
 | Catálogo Orbe Tools | `orbe-tools` | 1 |
+| Envio da comunidade | `orbe-community-submission` | 1 |
 
 ## Atualizações
 

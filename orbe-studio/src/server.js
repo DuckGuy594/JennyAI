@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CLOUD_PRESETS, SECRET_PROVIDERS, matchCloudPreset, providerLabel } from "../app/ui/providers.js";
 import { AgentStore } from "./agents.js";
 import { BACKUP_MAX_BYTES, createBackup, hasRestoreSections, mergeBackupForRestore, normalizeRestoreSections, summarizeBackup, validateBackup } from "./backup.js";
+import { COMMUNITY_FORMAT, COMMUNITY_NOTES_MAX, COMMUNITY_NOTES_MIN, COMMUNITY_NOTICE_VERSION, COMMUNITY_SCHEMA_VERSION, CommunityStore } from "./community.js";
 import { AutoBackupStore, autoBackupCreatedAt } from "./auto-backup.js";
 import { buildStreamLine, normalizeModelOutput, withAnimationFallback } from "./protocol.js";
 import { createLlm, inspectPrompt } from "./llm.js";
@@ -243,6 +244,7 @@ export function createGateway(config, options = {}) {
   const dataDir = path.resolve(options.dataDir ?? config.dataDir ?? "data");
   const profileStore = options.profileStore ?? new ProfileStore(dataDir, log);
   const packStore = options.packStore ?? new PackStore(dataDir, log);
+  const communityStore = options.communityStore ?? new CommunityStore(dataDir, log);
   const autoBackupStore = options.autoBackupStore ?? new AutoBackupStore(dataDir, {
     appVersion: GATEWAY_VERSION,
     log
@@ -1299,6 +1301,68 @@ export function createGateway(config, options = {}) {
       return sendJson(res, 201, { pack });
     }
 
+    if (pathname === "/api/community") {
+      if (method !== "GET") return methodNotAllowed(res, "GET");
+      const submissions = communityStore.list();
+      return sendJson(res, 200, {
+        format: COMMUNITY_FORMAT,
+        schemaVersion: COMMUNITY_SCHEMA_VERSION,
+        noticeVersion: COMMUNITY_NOTICE_VERSION,
+        notes: {
+          min: COMMUNITY_NOTES_MIN,
+          max: COMMUNITY_NOTES_MAX
+        },
+        submissions,
+        stats: communityStore.stats()
+      });
+    }
+
+    if (pathname === "/api/community/submissions") {
+      if (method !== "POST") return methodNotAllowed(res, "POST");
+      const body = await readJson(req, config.maxBodyBytes);
+      const packId = String(body.packId ?? "").trim();
+      if (!packId) return sendJson(res, 400, { message: "packId é obrigatório" });
+      const pack = packStore.get(packId);
+      if (!pack) return sendJson(res, 404, { message: "pacote não encontrado" });
+      const submission = communityStore.create({
+        pack,
+        notes: body.notes,
+        declarations: body.declarations,
+        noticeVersion: body.noticeVersion
+      });
+      logEvent("info", `Envio da comunidade preparado para o pacote ${pack.id}.`);
+      return sendJson(res, 201, { submission });
+    }
+
+    if (parts[1] === "community" && parts[2] === "submissions" && parts[3]) {
+      const id = decodeURIComponent(parts[3]);
+      if (parts.length === 4) {
+        if (method === "GET") {
+          const submission = communityStore.get(id);
+          if (!submission) return sendJson(res, 404, { message: "envio não encontrado" });
+          return sendJson(res, 200, { submission });
+        }
+        if (method === "DELETE") {
+          if (!communityStore.remove(id)) return sendJson(res, 404, { message: "envio não encontrado" });
+          logEvent("info", `Envio da comunidade ${id} removido.`);
+          return sendJson(res, 200, { ok: true });
+        }
+        return methodNotAllowed(res, "GET, DELETE");
+      }
+
+      if (parts.length === 5 && parts[4] === "export") {
+        if (method !== "GET") return methodNotAllowed(res, "GET");
+        return sendAttachment(res, `${id}.json`, communityStore.exportSubmission(id));
+      }
+
+      if (parts.length === 5 && parts[4] === "pack") {
+        if (method !== "GET") return methodNotAllowed(res, "GET");
+        const submission = communityStore.get(id);
+        if (!submission) return sendJson(res, 404, { message: "envio não encontrado" });
+        return sendAttachment(res, `${submission.pack.id}.orbe`, communityStore.exportPack(id));
+      }
+    }
+
     if (pathname === "/api/library") {
       if (method !== "GET") return methodNotAllowed(res, "GET");
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -2254,7 +2318,11 @@ export function createGateway(config, options = {}) {
           });
         }
         if (error?.status) {
-          return sendJson(res, error.status, { message: error.message });
+          return sendJson(res, error.status, {
+            message: error.message,
+            ...(error.code ? { code: error.code } : {}),
+            ...(Array.isArray(error.details) ? { errors: error.details } : {})
+          });
         }
         log.error?.(`[gateway] erro na API: ${error?.stack || error?.message || error}`);
         return sendJson(res, 500, { message: "erro interno na API" });
@@ -2460,5 +2528,5 @@ export function createGateway(config, options = {}) {
     await closed;
   }
 
-  return { server, store, profileStore, autoBackupStore, ollamaManager, close, warmup };
+  return { server, store, profileStore, packStore, communityStore, autoBackupStore, ollamaManager, close, warmup };
 }

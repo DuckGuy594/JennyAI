@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added the free **Comunidade** page: choose an installed `.orbe` pack, add notes for curation, review the pack metadata and confirm three required declarations (ownership/permission, creator responsibility and SFW/no personal data).
+- Added a prominent notice that **creators are responsible for what they publish**, plus guidance to keep submissions free of personal data, API keys, conversations, logs and local paths.
+- Added local prepared-submission history under `%APPDATA%\Orbe Studio\data\community\submissions` with `.orbe` and `orbe-community-submission` JSON downloads, copyable issue text, a prefilled public GitHub issue and deletion. Nothing is uploaded or installed automatically; there is no account, checkout or payment.
+- Added the public issue form `.github/ISSUE_TEMPLATE/orbe-tools-submission.yml` (label `community-submission`) and `npm run community:check` for curators to validate a submission, its declarations and an optional attached `.orbe` copy.
+- Added the `orbe-community-submission` schema 1 documentation. `profiles.json` v1, `orbe-backup` schema 1 and `.orbe` schemas 1/2 are unchanged, and community submissions are not added to the frozen backup schema.
+- Added four-language UI strings and automated coverage for validation, the local store and the `/api/community` endpoints.
+
 ## Orbe Studio 1.0.4 — 2026-12-05
 
 - Fixed the Orbe Tools catalog note above the pack cards: **“Baixa um JSON…”** became **“Baixe um JSON…”** in Portuguese, with the English, Spanish and Russian translations aligned (“Download…”, “Descarga…”, “Скачайте…”). No schema, backend, addon or gameplay changes.

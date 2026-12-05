@@ -6,3 +6,6 @@ contact_links:
   - name: Latest release
     url: https://github.com/DuckGuy594/JennyAI/releases/latest
     about: Download the current JAR and read the release notes.
+  - name: Submit an Orbe Tools pack
+    url: https://github.com/DuckGuy594/JennyAI/issues/new?template=orbe-tools-submission.yml
+    about: Send a free .orbe pack for manual curation. SFW only; attach the file after opening the issue.
