@@ -21,6 +21,14 @@ contextBridge.exposeInMainWorld("orbe", Object.freeze({
   chromeVersion: process.versions.chrome,
   openDataDir: () => ipcRenderer.invoke("orbe:open-data-dir"),
   openBackupFolder: () => ipcRenderer.invoke("orbe:open-backup-folder"),
+  getAppPreferences: () => ipcRenderer.invoke("orbe:app-preferences"),
+  setAppPreferences: (patch) => ipcRenderer.invoke("orbe:set-app-preferences", patch),
+  onAppPreferences: (callback) => {
+    if (typeof callback !== "function") return () => {};
+    const listener = (_event, value) => callback(value);
+    ipcRenderer.on("orbe:app-preferences-changed", listener);
+    return () => ipcRenderer.removeListener("orbe:app-preferences-changed", listener);
+  },
   setTheme: (theme) => ipcRenderer.send("orbe:set-theme", theme),
   updater
 }));

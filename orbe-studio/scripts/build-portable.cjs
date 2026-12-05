@@ -36,7 +36,20 @@ continuam aceitando gameKey vazio; nesse caso, você pode gerar um token em
 Configurações > Segurança do gateway e atualizar o gameKey depois.
 
 O aplicativo abre uma janela própria e mantém o gateway em segundo plano.
-Feche a janela para encerrar o gateway.
+Por padrão, fechar a janela encerra o gateway.
+
+Bandeja e inicialização
+-----------------------
+O app fica na bandeja do Windows. Clique no ícone para abrir ou ocultar a
+janela; o menu da bandeja também tem "Sair". Em Configurações > Bandeja e
+inicialização você pode ativar:
+- "Fechar para a bandeja": a janela fecha, mas o gateway continua rodando
+  para o jogo. Use "Sair" na bandeja para encerrar de verdade.
+- "Iniciar com o Windows": abre minimizado na bandeja junto com o Windows.
+  No ZIP portátil, mantenha esta pasta no mesmo lugar depois de ativar.
+
+As preferências ficam em %APPDATA%\\Orbe Studio\\app-preferences.json,
+separadas de profiles.json.
 
 Aviso 18+
 ---------

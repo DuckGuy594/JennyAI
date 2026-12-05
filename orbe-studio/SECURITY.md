@@ -55,7 +55,7 @@ aplicativo empacotado. A 1.0.2 corrige isso com `overrides` no `package.json`:
 - `glob` 14.0.7, `minimatch` 11.0.10 e `rimraf` 6.1.4.
 
 Com esses overrides, `npm audit` e `npm audit --omit=dev` reportam
-**0 vulnerabilidades**. A árvore atual foi validada com 223/223 testes e o
+**0 vulnerabilidades**. A árvore atual foi validada com 226/226 testes e o
 workflow `.github/workflows/orbe-studio-ci.yml` repete auditoria, testes,
 `release:check` e build portátil em `windows-latest`. O app instalado não é
 afetado pelas ferramentas de build porque elas não são copiadas para o

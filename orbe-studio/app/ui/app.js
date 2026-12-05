@@ -103,6 +103,7 @@ const state = {
   updaterInitialized: false,
   updaterBusy: false,
   updaterUnsubscribe: null,
+  appPreferences: null,
   paletteIndex: 0
 };
 
@@ -4555,6 +4556,11 @@ function renderSettings() {
   const ttsStatus = ttsStatusInfo();
   const autoBackup = autoBackupInfo();
   const tokenInfo = gatewayTokenInfo();
+  const appPrefs = state.appPreferences ?? {
+    autoStart: false,
+    closeToTray: false,
+    autoStartSupported: false
+  };
 
   const backendCopy = mode === "ollama"
     ? t("Respostas reais do Ollama, sem sair do PC.")
@@ -4874,6 +4880,29 @@ function renderSettings() {
               <button class="btn ${tokenInfo.configured ? "ghost" : "primary"}" data-action="generate-gateway-token">${icon.refresh} ${tokenInfo.configured ? t("Gerar novo token") : t("Gerar token")}</button>
               ${tokenInfo.configured ? `<button class="btn danger" data-action="remove-gateway-token">${icon.trash} ${t("Remover token")}</button>` : ""}
             </div>`}
+      </div>
+
+      <div class="card span-2">
+        <div class="card-head">
+          <div>
+            <h2>${t("Bandeja e inicialização")}</h2>
+            <p>${t("Mantenha o gateway ativo e abra o app com o Windows.")}</p>
+          </div>
+        </div>
+        ${window.orbe?.isElectron ? `
+          <label class="check-row">
+            <input type="checkbox" data-change="app-preference" data-preference="closeToTray" ${appPrefs.closeToTray ? "checked" : ""}>
+            <span>${t("Fechar para a bandeja")}</span>
+          </label>
+          <p class="card-note">${t("A janela some, mas o gateway continua rodando para o jogo. Use o ícone da bandeja para abrir ou sair.")}</p>
+          <label class="check-row">
+            <input type="checkbox" data-change="app-preference" data-preference="autoStart" ${appPrefs.autoStart ? "checked" : ""} ${appPrefs.autoStartSupported ? "" : "disabled"}>
+            <span>${t("Iniciar com o Windows")}</span>
+          </label>
+          <p class="card-note">${appPrefs.autoStartSupported
+            ? t("Abre minimizado na bandeja e sobe o gateway junto com o Windows.")
+            : t("Disponível apenas na versão instalada ou portátil, não no modo de desenvolvimento.")}</p>
+        ` : `<p class="card-note">${t("A bandeja e a inicialização automática só existem no aplicativo desktop.")}</p>`}
       </div>
 
       <div class="card danger-zone">
@@ -6742,6 +6771,27 @@ async function performRemoveGatewayToken() {
   }
 }
 
+async function updateAppPreference(key, enabled) {
+  if (!window.orbe?.setAppPreferences) {
+    toast(t("A bandeja e a inicialização automática só existem no aplicativo desktop."), true);
+    render();
+    return;
+  }
+  try {
+    const result = await window.orbe.setAppPreferences({ [key]: enabled === true });
+    state.appPreferences = result;
+    render();
+    if (result?.error === "autoStart") {
+      toast(t("Não consegui registrar o app para iniciar com o Windows."), true);
+    } else {
+      toast(t("Preferências do aplicativo salvas."));
+    }
+  } catch (error) {
+    toast(error.message || t("Não consegui alterar essa preferência."), true);
+    render();
+  }
+}
+
 async function refreshTtsStatus() {
   try {
     state.tts = await api("/api/tts/status");
@@ -7226,6 +7276,11 @@ function bindEvents() {
       return;
     }
 
+    if (target.dataset.change === "app-preference") {
+      await updateAppPreference(target.dataset.preference, target.checked);
+      return;
+    }
+
     if (target.dataset.change === "cloud-free-model") {
       const form = target.closest("form");
       const modelInput = form?.elements.namedItem("model");
@@ -7398,6 +7453,18 @@ async function boot() {
   document.body.classList.toggle("electron", Boolean(window.orbe?.isElectron));
   applyTheme(localStorage.getItem("jenny.theme") || "dark");
   updateChrome();
+
+  if (window.orbe?.getAppPreferences) {
+    try {
+      state.appPreferences = await window.orbe.getAppPreferences();
+    } catch {
+      // A interface continua funcionando sem as preferências nativas.
+    }
+  }
+  window.orbe?.onAppPreferences?.((value) => {
+    state.appPreferences = value;
+    if (state.page === "settings") render();
+  });
 
   try {
     await loadAll();

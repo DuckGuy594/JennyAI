@@ -1,8 +1,14 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, safeStorage } = require("electron");
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, shell, safeStorage } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { createUpdaterController } = require("./updater.cjs");
+const {
+  DEFAULTS: DEFAULT_PREFERENCES,
+  normalizePreferences,
+  readPreferences,
+  writePreferences
+} = require("./preferences.cjs");
 
 const APP_ROOT = path.join(__dirname, "..");
 const WINDOW_STATE_FILE = "window-state.json";
@@ -14,6 +20,8 @@ let dataDir = "";
 let shuttingDown = false;
 let updater = null;
 let updaterIpcRegistered = false;
+let tray = null;
+let preferences = { ...DEFAULT_PREFERENCES };
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -50,6 +58,148 @@ function saveWindowState(window) {
     }, null, 2));
   } catch {
     // O estado da janela é conveniência; não deve impedir o encerramento.
+  }
+}
+
+function publicPreferences() {
+  return {
+    ...preferences,
+    packaged: app.isPackaged,
+    autoStartSupported: app.isPackaged
+  };
+}
+
+/**
+ * No Windows, o Electron grava a entrada em Run com o caminho do executável.
+ * `--hidden` faz o app subir direto na bandeja quando o Windows o inicia.
+ * Fora do pacote (npm start) a opção fica desligada para não registrar o
+ * electron.exe de desenvolvimento.
+ */
+function applyAutoStart(enabled) {
+  if (!app.isPackaged) return false;
+  const value = enabled === true;
+  const args = value ? ["--hidden"] : [];
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: value,
+      path: process.execPath,
+      args
+    });
+    return app.getLoginItemSettings({ path: process.execPath, args }).openAtLogin === value;
+  } catch (error) {
+    console.warn(`[orbe] não consegui atualizar a inicialização com o Windows: ${error.message}`);
+    return false;
+  }
+}
+
+function setAppPreferences(patch = {}) {
+  const next = normalizePreferences({ ...preferences, ...(patch ?? {}) });
+  let error = "";
+  if (next.autoStart !== preferences.autoStart || next.autoStart) {
+    const applied = applyAutoStart(next.autoStart);
+    if (next.autoStart && !applied) {
+      next.autoStart = false;
+      error = "autoStart";
+    }
+  }
+
+  preferences = writePreferences(app.getPath("userData"), next);
+  updateTrayMenu();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("orbe:app-preferences-changed", publicPreferences());
+  }
+  return { ...publicPreferences(), error };
+}
+
+function trayText() {
+  const locale = String(app.getLocale() || "en").toLowerCase();
+  if (locale.startsWith("pt")) {
+    return {
+      open: "Abrir Orbe Studio",
+      hide: "Ocultar janela",
+      closeToTray: "Fechar para a bandeja",
+      autoStart: "Iniciar com o Windows",
+      quit: "Sair"
+    };
+  }
+  if (locale.startsWith("es")) {
+    return {
+      open: "Abrir Orbe Studio",
+      hide: "Ocultar ventana",
+      closeToTray: "Cerrar a la bandeja",
+      autoStart: "Iniciar con Windows",
+      quit: "Salir"
+    };
+  }
+  if (locale.startsWith("ru")) {
+    return {
+      open: "Открыть Orbe Studio",
+      hide: "Скрыть окно",
+      closeToTray: "Закрывать в трей",
+      autoStart: "Запускать с Windows",
+      quit: "Выход"
+    };
+  }
+  return {
+    open: "Open Orbe Studio",
+    hide: "Hide window",
+    closeToTray: "Close to tray",
+    autoStart: "Start with Windows",
+    quit: "Quit"
+  };
+}
+
+function updateTrayMenu() {
+  if (!tray) return;
+  const text = trayText();
+  const visible = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: text.open, click: () => showWindow() },
+    { label: text.hide, enabled: visible, click: () => mainWindow?.hide() },
+    { type: "separator" },
+    {
+      label: text.closeToTray,
+      type: "checkbox",
+      checked: preferences.closeToTray,
+      click: (item) => setAppPreferences({ closeToTray: item.checked })
+    },
+    {
+      label: text.autoStart,
+      type: "checkbox",
+      checked: preferences.autoStart,
+      enabled: app.isPackaged,
+      click: (item) => setAppPreferences({ autoStart: item.checked })
+    },
+    { type: "separator" },
+    { label: text.quit, click: () => app.quit() }
+  ]));
+}
+
+function createTray() {
+  if (tray) return tray;
+  let icon = nativeImage.createFromPath(path.join(__dirname, "assets/icon.png"));
+  if (icon.isEmpty()) icon = nativeImage.createFromPath(path.join(__dirname, "assets/icon.ico"));
+  if (!icon.isEmpty()) icon = icon.resize({ width: 16, height: 16 });
+  tray = new Tray(icon);
+  tray.setToolTip("Orbe Studio");
+  tray.on("click", () => toggleWindow());
+  updateTrayMenu();
+  return tray;
+}
+
+function showWindow() {
+  if (!gatewayBaseUrl) return;
+  if (!mainWindow || mainWindow.isDestroyed()) mainWindow = createWindow();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function toggleWindow() {
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+    mainWindow.hide();
+  } else {
+    showWindow();
   }
 }
 
@@ -103,7 +253,22 @@ async function closeGateway() {
   if (!gateway) return;
   const instance = gateway;
   gateway = null;
-  await instance.close().catch(() => {});
+  let timer = null;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(resolve, 4000);
+    timer.unref?.();
+  });
+  try {
+    await Promise.race([instance.close().catch(() => {}), timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function disposeDesktopResources() {
+  tray?.destroy();
+  tray = null;
+  updater?.dispose();
 }
 
 function registerUpdaterIpc() {
@@ -202,6 +367,9 @@ async function startGateway() {
     return shell.openPath(dir);
   });
 
+  ipcMain.handle("orbe:app-preferences", () => publicPreferences());
+  ipcMain.handle("orbe:set-app-preferences", (_event, patch) => setAppPreferences(patch));
+
   ipcMain.on("orbe:set-theme", (event, theme) => {
     const window = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
     if (!window || window.isDestroyed()) return;
@@ -253,8 +421,19 @@ function createWindow() {
 
   if (saved.maximized) window.maximize();
 
-  window.once("ready-to-show", () => window.show());
-  window.on("close", () => saveWindowState(window));
+  const startHidden = process.argv.includes("--hidden");
+  window.once("ready-to-show", () => {
+    if (!startHidden) window.show();
+  });
+  window.on("close", (event) => {
+    saveWindowState(window);
+    if (!shuttingDown && preferences.closeToTray) {
+      event.preventDefault();
+      window.hide();
+    }
+  });
+  window.on("show", () => updateTrayMenu());
+  window.on("hide", () => updateTrayMenu());
 
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
@@ -282,6 +461,9 @@ app.whenReady().then(async () => {
   // Electron, getSystemLocale() reflete o Windows mesmo se o app for iniciado
   // com outro idioma; getLocale() fica como fallback.
   process.env.ORBE_SYSTEM_LOCALE = app.getSystemLocale?.() || app.getLocale();
+  preferences = readPreferences(app.getPath("userData"));
+  if (preferences.autoStart) applyAutoStart(true);
+  createTray();
   try {
     await startGateway();
     mainWindow = createWindow();
@@ -293,31 +475,31 @@ app.whenReady().then(async () => {
 });
 
 app.on("second-instance", () => {
-  if (!mainWindow) return;
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  mainWindow.show();
-  mainWindow.focus();
+  showWindow();
 });
 
 app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0 && gatewayBaseUrl) {
-    mainWindow = createWindow();
-  }
+  showWindow();
 });
 
 app.on("window-all-closed", () => {
+  if (preferences.closeToTray && tray && !shuttingDown) return;
   app.quit();
 });
 
 app.on("before-quit", (event) => {
-  if (!gateway || shuttingDown) return;
-  event.preventDefault();
+  if (shuttingDown) return;
   shuttingDown = true;
-  closeGateway().finally(() => app.quit());
+  if (!gateway) return;
+  event.preventDefault();
+  closeGateway().finally(() => {
+    disposeDesktopResources();
+    app.exit(0);
+  });
 });
 
 app.on("will-quit", () => {
-  updater?.dispose();
+  disposeDesktopResources();
 });
 
 process.on("uncaughtException", (error) => {

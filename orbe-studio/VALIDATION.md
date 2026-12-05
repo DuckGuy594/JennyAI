@@ -51,7 +51,11 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 - [ ] Sem o token, as rotas `/v1` respondem 401.
 - [ ] A voz local toca uma amostra em pt-BR (SAPI) ou mostra o aviso correto.
 - [ ] Backup automático e backup manual são criados em `data\backups`.
-- [ ] Fechar a janela encerra o gateway e libera a porta 4316.
+- [ ] Com **Fechar para a bandeja** desligado, fechar a janela encerra o gateway e libera a porta 4316.
+- [ ] Com **Fechar para a bandeja** ligado, fechar a janela mantém o gateway e o ícone da bandeja reabre a janela.
+- [ ] **Sair** no menu da bandeja encerra o app e libera a porta.
+- [ ] **Iniciar com o Windows** fica desabilitado no modo de desenvolvimento e, no app empacotado, inicia minimizado na bandeja.
+- [ ] `app-preferences.json` é criado em `%APPDATA%\Orbe Studio` e `profiles.json` não muda.
 
 ### Atualização
 
@@ -71,6 +75,7 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 - [ ] Confirmar que a pasta portátil não se auto-atualiza e que o aviso está no `COMO USAR.txt`.
 - [ ] Confirmar que `dist` não contém `config.json`, `secrets.json`, `gateway-token.txt`, `data`, `test` nem `scripts`.
 - [ ] Confirmar o SHA-256 publicado contra o ZIP baixado.
+- [ ] Ativar **Iniciar com o Windows** no portátil registra o caminho atual do executável e inicia minimizado na bandeja; mover a pasta exige desativar e ativar de novo.
 
 ### Segurança do gateway
 
@@ -100,7 +105,7 @@ pasta de dados e confira que ela sobrevive a atualizações e remoções.
 | Versão | Data | Windows | Instalação | Atualização | Portátil | Segurança | Provedores | Resultado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.2 | 2026-12-05 | 11 x64 | ok | 1.0.1 → 1.0.2 ok | ok | pendente | pendente | publicado sem assinatura |
-| dev | 2026-12-05 | 11 x64 | — | — | ok (14/14 no pacote) | ok (14/14 no pacote) | pendente | árvore não publicada |
+| dev | 2026-12-05 | 11 x64 | — | — | ok (14/14 no pacote; SHA-256 `10CCC04A772F5836A469C2EDE2D70C6D8701D0D37AA96A6C6480A0D441E38091`) | ok (14/14 no pacote) | pendente | 226/226 testes; bandeja e saída limpa validadas no Electron |
 | 1.0.3 | — | — | — | — | — | — | — | reservado |
 
 ## Limitações conhecidas
